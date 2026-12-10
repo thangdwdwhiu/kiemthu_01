@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_movie_card.html" import movie_card %}
+
+{% block title %}{{ movie.title }} — CineExcel{% endblock %}
+
+{% block content %}
+<section class="container detail-hero">
+  <div class="detail-poster reveal is-visible">
+    <img src="{{ url_for('static', filename=movie.poster_path) }}" alt="Poster phim {{ movie.title }}" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+  </div>
+  <div class="detail-content reveal is-visible">
+    <p class="eyebrow">{{ movie.genre }} · {{ movie.year }}</p>
+    <h1>{{ movie.title }}</h1>
+    <p class="hero-meta">
+      <span>★ {{ '%.1f'|format(average_rating) }} / 10</span>
+      <span>{{ movie.duration_minutes }} phút</span>
+      <span>{{ '{:,}'.format(movie.views).replace(',', '.') }} lượt xem</span>
+      <span>{{ reviews|length }} đánh giá</span>
+    </p>
+    <p class="detail-description">{{ movie.description }}</p>
+    <dl class="detail-facts">
+      <div><dt>Đạo diễn</dt><dd>{{ movie.director or 'Đang cập nhật' }}</dd></div>
+      <div><dt>Diễn viên</dt><dd>{{ movie.cast or 'Đang cập nhật' }}</dd></div>
+      <div><dt>Thể loại</dt><dd>{{ movie.genre }}</dd></div>
+      <div><dt>Năm phát hành</dt><dd>{{ movie.year }}</dd></div>
+    </dl>
+
+    <div class="hero-actions">
+      {% if current_user %}
+        <form method="post" action="{{ url_for('main.start_watching', movie_id=movie.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-primary btn-large" type="submit">▶ Xem phim</button>
+        </form>
+        <form method="post" action="{{ url_for('main.toggle_watchlist', movie_id=movie.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-glass btn-large" type="submit">
+            {% if in_watchlist %}✓ Đã lưu xem sau{% else %}+ Xem sau{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <a class="btn btn-primary btn-large" href="{{ url_for('main.login', next=request.path) }}">▶ Đăng nhập để xem</a>
+        <a class="btn btn-glass btn-large" href="{{ url_for('main.register') }}">Tạo tài khoản miễn phí</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="container section two-column">
+  <div class="panel reveal">
+    <h2>Đánh giá của khán giả</h2>
+    {% if reviews %}
+      <div class="review-list">
+        {% for review in reviews %}
+          <article class="review-item">
+            <div class="review-head">
+              <strong>{{ review.author_name }}</strong>
+              <span class="stars" aria-label="{{ review.rating }} trên 5 sao">
+                {% for star in range(1, 6) %}{% if star <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </span>
+            </div>
+            {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+            <time>{{ review.created_at }}</time>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel reveal">
+    <h2>Viết đánh giá</h2>
+    {% if current_user %}
+      <form method="post" action="{{ url_for('main.create_review', movie_id=movie.id) }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="field">
+          <span>Điểm của bạn</span>
+          <select name="rating" required>
+            <option value="">Chọn số sao</option>
+            <option value="5">★★★★★ — Tuyệt vời</option>
+            <option value="4">★★★★☆ — Hay</option>
+            <option value="3">★★★☆☆ — Bình thường</option>
+            <option value="2">★★☆☆☆ — Chưa hay</option>
+            <option value="1">★☆☆☆☆ — Không thích</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Bình luận</span>
+          <textarea name="comment" rows="4" maxlength="500" placeholder="Bạn thích điều gì ở bộ phim này?" data-char-count></textarea>
+          <small class="field-hint"><span data-char-count-output>0</span>/500 ký tự</small>
+        </label>
+        <button class="btn btn-primary" type="submit">Gửi đánh giá</button>
+      </form>
+    {% else %}
+      <p class="muted">Bạn cần đăng nhập để đánh giá và lưu phim vào danh sách xem sau.</p>
+      <a class="btn btn-primary" href="{{ url_for('main.login', next=request.path) }}">Đăng nhập</a>
+    {% endif %}
+  </div>
+</section>
+
+{% if related %}
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Có thể bạn cũng thích</p>
+      <h2>Phim liên quan</h2>
+    </div>
+  </div>
+  <div class="movie-grid">
+    {% for item in related %}{{ movie_card(item, loop.index0) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

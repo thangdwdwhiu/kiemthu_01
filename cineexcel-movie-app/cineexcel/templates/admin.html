@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Quản trị — CineExcel{% endblock %}
+{% block content %}
+<section class="container page-heading reveal is-visible">
+  <p class="eyebrow">Khu vực quản trị</p>
+  <h1>Bảng điều khiển</h1>
+  <p>Quản lý danh mục phim và xem danh sách tài khoản. Mọi thay đổi được ghi thẳng vào file Excel.</p>
+</section>
+
+<section class="container">
+  <div class="stats-grid">
+    <div class="stat-card reveal is-visible"><strong>{{ stats.movies }}</strong><span>Phim</span></div>
+    <div class="stat-card reveal is-visible"><strong>{{ stats.users }}</strong><span>Tài khoản</span></div>
+    <div class="stat-card reveal is-visible"><strong>{{ stats.reviews }}</strong><span>Đánh giá</span></div>
+    <div class="stat-card reveal is-visible"><strong>{{ stats.watch_events }}</strong><span>Lượt xem ghi nhận</span></div>
+  </div>
+
+  <div class="panel reveal is-visible">
+    <div class="section-heading">
+      <h2>Danh mục phim</h2>
+      <a class="btn btn-primary" href="{{ url_for('main.admin_movie_new') }}">+ Thêm phim</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Tên phim</th><th>Thể loại</th><th>Năm</th><th>Điểm</th><th>Lượt xem</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          {% for movie in movies %}
+          <tr>
+            <td>{{ movie.id }}</td>
+            <td><a href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">{{ movie.title }}</a></td>
+            <td>{{ movie.genre }}</td>
+            <td>{{ movie.year }}</td>
+            <td>★ {{ '%.1f'|format(movie.rating) }}</td>
+            <td>{{ '{:,}'.format(movie.views).replace(',', '.') }}</td>
+            <td class="table-actions">
+              <a class="btn btn-ghost btn-small" href="{{ url_for('main.admin_movie_edit', movie_id=movie.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('main.admin_movie_delete', movie_id=movie.id) }}" data-confirm="Xóa phim này và toàn bộ đánh giá/lịch sử liên quan?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-small" type="submit">Xóa</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel reveal">
+    <h2>Tài khoản người dùng</h2>
+    <p class="muted">Cột mật khẩu (dạng băm) không bao giờ được hiển thị tại đây.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th></tr></thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ 'Quản trị viên' if user.role == 'admin' else 'Người dùng' }}</td>
+            <td>{{ 'Đang hoạt động' if user.is_active == 1 else 'Đã khóa' }}</td>
+            <td>{{ user.last_login_at or 'Chưa đăng nhập' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

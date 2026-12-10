@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CineExcel — Xem phim hay mỗi ngày{% endblock %}</title>
+  <meta name="description" content="CineExcel: web app xem phim tiếng Việt, dữ liệu lưu bằng file Excel.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='posters/default.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-one"></span>
+    <span class="orb orb-two"></span>
+    <span class="orb orb-three"></span>
+  </div>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Điều hướng chính">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark" aria-hidden="true">▶</span>
+        <span>Cine<strong>Excel</strong></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+        <span></span><span></span><span></span>
+        <span class="sr-only">Mở menu</span>
+      </button>
+      <div class="nav-menu" id="nav-menu" data-nav-menu>
+        <a href="{{ url_for('main.index') }}">Trang chủ</a>
+        <a href="{{ url_for('main.movie_list') }}">Danh sách phim</a>
+        {% if current_user %}
+          <a href="{{ url_for('main.profile') }}">Thư viện của tôi</a>
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_dashboard') }}">Quản trị</a>
+          {% endif %}
+          <span class="nav-user">Xin chào, {{ current_user.full_name }}</span>
+          <form class="inline-form" method="post" action="{{ url_for('main.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-small" type="submit">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Đăng nhập</a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('main.register') }}">Đăng ký</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-enter">
+    <div class="container flash-stack" aria-live="polite">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span>Cine<strong>Excel</strong></span>
+        </a>
+        <p>Web app xem phim mẫu cho bài tập Kiểm thử phần mềm. Dữ liệu được lưu trực tiếp trong file Excel <code>data/database.xlsx</code>.</p>
+      </div>
+      <div>
+        <h3>Khám phá</h3>
+        <a href="{{ url_for('main.movie_list') }}">Tất cả phim</a>
+        <a href="{{ url_for('main.movie_list', sort='rating') }}">Đánh giá cao</a>
+        <a href="{{ url_for('main.movie_list', sort='newest') }}">Phim mới</a>
+      </div>
+      <div>
+        <h3>Tài khoản</h3>
+        {% if current_user %}
+          <a href="{{ url_for('main.profile') }}">Thư viện của tôi</a>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Đăng nhập</a>
+          <a href="{{ url_for('main.register') }}">Đăng ký</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="container footer-bottom">© 2026 CineExcel — Dữ liệu phim và poster trong bản mẫu là hư cấu.</div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

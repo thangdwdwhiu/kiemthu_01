@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_movie_card.html" import movie_card %}
+
+{% block title %}CineExcel — Trang chủ{% endblock %}
+
+{% block content %}
+{% if hero_movie %}
+<section class="hero container">
+  <div class="hero-backdrop" aria-hidden="true">
+    <img src="{{ url_for('static', filename=hero_movie.poster_path) }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+  </div>
+  <div class="hero-content reveal is-visible">
+    <p class="eyebrow">Phim nổi bật hôm nay</p>
+    <h1>{{ hero_movie.title }}</h1>
+    <p class="hero-meta">
+      <span>★ {{ '%.1f'|format(hero_movie.rating) }}</span>
+      <span>{{ hero_movie.year }}</span>
+      <span>{{ hero_movie.duration_minutes }} phút</span>
+      <span>{{ hero_movie.genre }}</span>
+    </p>
+    <p class="hero-description">{{ hero_movie.description }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-large" href="{{ url_for('main.movie_detail', movie_id=hero_movie.id) }}">▶ Xem chi tiết</a>
+      <a class="btn btn-glass btn-large" href="{{ url_for('main.movie_list') }}">Khám phá {{ total_movies }} phim</a>
+    </div>
+  </div>
+  <a class="hero-poster reveal is-visible" href="{{ url_for('main.movie_detail', movie_id=hero_movie.id) }}">
+    <img src="{{ url_for('static', filename=hero_movie.poster_path) }}" alt="Poster phim {{ hero_movie.title }}" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+  </a>
+</section>
+{% endif %}
+
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Đang được xem nhiều</p>
+      <h2>Phim thịnh hành</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('main.movie_list', sort='popular') }}">Xem tất cả →</a>
+  </div>
+  <div class="movie-grid">
+    {% for movie in trending %}{{ movie_card(movie, loop.index0) }}{% endfor %}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="genre-panel reveal">
+    <div>
+      <p class="eyebrow">Chọn theo tâm trạng</p>
+      <h2>Khám phá theo thể loại</h2>
+    </div>
+    <div class="genre-chips">
+      {% for item in genre_counts %}
+        <a class="genre-chip" href="{{ url_for('main.movie_list', genre=item.genre) }}">
+          {{ item.genre }} <span>{{ item.count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Mới cập nhật</p>
+      <h2>Phim mới nhất</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('main.movie_list', sort='newest') }}">Xem tất cả →</a>
+  </div>
+  <div class="movie-grid">
+    {% for movie in newest %}{{ movie_card(movie, loop.index0) }}{% endfor %}
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Khán giả yêu thích</p>
+      <h2>Đánh giá cao nhất</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('main.movie_list', sort='rating') }}">Xem tất cả →</a>
+  </div>
+  <div class="movie-grid">
+    {% for movie in top_rated %}{{ movie_card(movie, loop.index0) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

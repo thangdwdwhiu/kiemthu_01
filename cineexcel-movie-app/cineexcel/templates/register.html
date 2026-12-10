@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký — CineExcel{% endblock %}
+{% block content %}
+<section class="container auth-layout">
+  <div class="auth-showcase reveal is-visible" aria-hidden="true">
+    <p class="eyebrow">Tạo tài khoản miễn phí</p>
+    <h1>Bắt đầu thư viện phim của bạn.</h1>
+    <p>Tài khoản được lưu thật trong file Excel, mật khẩu được băm an toàn — không lưu dạng thô.</p>
+    <div class="auth-posters">
+      <img src="{{ url_for('static', filename='posters/movie-02.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+      <img src="{{ url_for('static', filename='posters/movie-05.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+      <img src="{{ url_for('static', filename='posters/movie-08.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+    </div>
+  </div>
+
+  <div class="auth-card reveal is-visible">
+    <h2>Đăng ký</h2>
+    <p class="muted">Chỉ mất chưa đầy một phút.</p>
+    {% if errors %}
+      <div class="alert alert-danger" role="alert">
+        <ul class="error-list">
+          {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <form method="post" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="field">
+        <span>Họ tên</span>
+        <input type="text" name="full_name" value="{{ form.full_name }}" autocomplete="name" required placeholder="Nguyễn Văn A">
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required placeholder="ban@example.com">
+      </label>
+      <label class="field">
+        <span>Mật khẩu</span>
+        <span class="password-wrap">
+          <input type="password" name="password" autocomplete="new-password" required placeholder="Ít nhất 8 ký tự" data-password-input>
+          <button class="password-toggle" type="button" data-password-toggle aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </span>
+      </label>
+      <label class="field">
+        <span>Nhập lại mật khẩu</span>
+        <input type="password" name="confirm_password" autocomplete="new-password" required placeholder="Nhập lại mật khẩu">
+      </label>
+      <button class="btn btn-primary btn-large btn-block" type="submit">Tạo tài khoản</button>
+    </form>
+    <p class="auth-switch">Đã có tài khoản? <a href="{{ url_for('main.login') }}">Đăng nhập</a></p>
+  </div>
+</section>
+{% endblock %}

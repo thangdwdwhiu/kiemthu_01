@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" role="img" aria-label="CINE EXCEL">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141b2d"/>
+      <stop offset="1" stop-color="#e50914"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <circle cx="300" cy="470" r="150" fill="#ffb020"/><path d="M0 620 Q150 560 300 620 T600 620 V900 H0 Z" fill="rgba(0,0,0,.28)"/><path d="M0 680 Q150 625 300 680 T600 680 V900 H0 Z" fill="rgba(0,0,0,.38)"/>
+  <rect width="600" height="900" fill="url(#shade)"/>
+  <text x="300" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#ffffff" letter-spacing="1">CINE</text><text x="300" y="190" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#ffffff" letter-spacing="1">EXCEL</text>
+  <text x="300" y="812" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#ffb020" letter-spacing="5">XEM PHIM MỖI NGÀY</text>
+  <text x="300" y="852" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#ffffff" opacity="0.85">CINEEXCEL ORIGINAL</text>
+</svg>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập — CineExcel{% endblock %}
+{% block content %}
+<section class="container auth-layout">
+  <div class="auth-showcase reveal is-visible" aria-hidden="true">
+    <p class="eyebrow">Chào mừng trở lại</p>
+    <h1>Phim hay đang chờ bạn.</h1>
+    <p>Đăng nhập để xem phim, lưu danh sách xem sau và viết đánh giá của riêng bạn.</p>
+    <div class="auth-posters">
+      <img src="{{ url_for('static', filename='posters/movie-03.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+      <img src="{{ url_for('static', filename='posters/movie-01.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+      <img src="{{ url_for('static', filename='posters/movie-06.svg') }}" alt="" data-poster data-fallback="{{ url_for('static', filename='posters/default.svg') }}">
+    </div>
+  </div>
+
+  <div class="auth-card reveal is-visible">
+    <h2>Đăng nhập</h2>
+    <p class="muted">Nhập email và mật khẩu đã đăng ký.</p>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" value="{{ email }}" autocomplete="email" required placeholder="ban@example.com">
+      </label>
+      <label class="field">
+        <span>Mật khẩu</span>
+        <span class="password-wrap">
+          <input type="password" name="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" data-password-input>
+          <button class="password-toggle" type="button" data-password-toggle aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </span>
+      </label>
+      <button class="btn btn-primary btn-large btn-block" type="submit">Đăng nhập</button>
+    </form>
+    <div class="demo-box">
+      <strong>Tài khoản demo</strong>
+      <p>Người dùng: <code>demo@cineexcel.local</code> / <code>Demo@123</code></p>
+      <p>Quản trị: <code>admin@cineexcel.local</code> / <code>Admin@123</code></p>
+    </div>
+    <p class="auth-switch">Chưa có tài khoản? <a href="{{ url_for('main.register') }}">Đăng ký ngay</a></p>
+  </div>
+</section>
+{% endblock %}

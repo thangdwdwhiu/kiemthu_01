@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_movie_card.html" import movie_card %}
+
+{% block title %}Thư viện của tôi — CineExcel{% endblock %}
+
+{% block content %}
+<section class="container page-heading reveal is-visible">
+  <p class="eyebrow">Tài khoản của bạn</p>
+  <h1>Xin chào, {{ current_user.full_name }}</h1>
+  <p>{{ current_user.email }} · Vai trò: {{ 'Quản trị viên' if current_user.role == 'admin' else 'Người dùng' }}</p>
+</section>
+
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Danh sách xem sau</p>
+      <h2>Phim đã lưu</h2>
+    </div>
+  </div>
+  {% if library.watchlist %}
+    <div class="movie-grid">
+      {% for movie in library.watchlist %}{{ movie_card(movie, loop.index0) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state reveal">
+      <div class="empty-icon" aria-hidden="true">🔖</div>
+      <h2>Chưa có phim nào được lưu</h2>
+      <p>Mở trang chi tiết một bộ phim và bấm “Xem sau” để lưu vào đây.</p>
+      <a class="btn btn-primary" href="{{ url_for('main.movie_list') }}">Khám phá phim</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Lịch sử</p>
+      <h2>Đã xem gần đây</h2>
+    </div>
+  </div>
+  {% if library.history %}
+    <div class="movie-grid">
+      {% for movie in library.history %}{{ movie_card(movie, loop.index0) }}{% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Bạn chưa xem phim nào. Lịch sử xem sẽ xuất hiện tại đây.</p>
+  {% endif %}
+</section>
+
+<section class="container section">
+  <div class="panel reveal">
+    <h2>Đánh giá của bạn</h2>
+    {% if library.reviews %}
+      <div class="review-list">
+        {% for review in library.reviews %}
+          <article class="review-item">
+            <div class="review-head">
+              <strong>{{ review.movie_title }}</strong>
+              <span class="stars">{% for star in range(1, 6) %}{% if star <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+            </div>
+            {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+            <time>{{ review.created_at }}</time>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Bạn chưa đánh giá phim nào.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

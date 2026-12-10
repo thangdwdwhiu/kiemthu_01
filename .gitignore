@@ -1,0 +1,3 @@
+# Không commit file zip bàn giao và môi trường ảo
+*.zip
+**/.venv/

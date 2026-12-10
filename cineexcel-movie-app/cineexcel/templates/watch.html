@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_movie_card.html" import movie_card %}
+
+{% block title %}Đang xem {{ movie.title }} — CineExcel{% endblock %}
+
+{% block content %}
+<section class="container page-heading reveal is-visible">
+  <p class="eyebrow">Đang phát bản demo</p>
+  <h1>{{ movie.title }}</h1>
+  <p>{{ movie.year }} · {{ movie.duration_minutes }} phút · {{ movie.genre }}</p>
+</section>
+
+<section class="container">
+  <div class="player-shell reveal is-visible">
+    <video
+      controls
+      preload="metadata"
+      poster="{{ url_for('static', filename=movie.poster_path) }}"
+      src="{{ url_for('static', filename='video/sample-trailer.mp4') }}"
+    >
+      Trình duyệt của bạn chưa hỗ trợ phát video HTML5.
+    </video>
+  </div>
+  <p class="player-note">
+    Đây là clip demo ngắn được đóng gói cùng source code để kiểm tra luồng xem phim.
+    Lịch sử xem của bạn đã được ghi vào sheet <code>WatchHistory</code> trong file Excel.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-glass" href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">← Quay lại trang chi tiết</a>
+    <a class="btn btn-primary" href="{{ url_for('main.movie_list') }}">Tìm phim khác</a>
+  </div>
+</section>
+
+{% if related %}
+<section class="container section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="eyebrow">Xem tiếp</p>
+      <h2>Phim liên quan</h2>
+    </div>
+  </div>
+  <div class="movie-grid">
+    {% for item in related %}{{ movie_card(item, loop.index0) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

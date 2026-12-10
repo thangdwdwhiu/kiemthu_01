@@ -1,0 +1,21 @@
+{% macro movie_card(movie, index=0) %}
+<article class="movie-card reveal" style="--delay: {{ (index % 8) * 70 }}ms">
+  <a class="poster-wrap" href="{{ url_for('main.movie_detail', movie_id=movie.id) }}" aria-label="Xem chi tiết phim {{ movie.title }}">
+    <img
+      src="{{ url_for('static', filename=movie.poster_path) }}"
+      alt="Poster phim {{ movie.title }}"
+      loading="lazy"
+      data-poster
+      data-fallback="{{ url_for('static', filename='posters/default.svg') }}"
+    >
+    <span class="poster-shine" aria-hidden="true"></span>
+    <span class="poster-play" aria-hidden="true">▶</span>
+    <span class="rating-badge">★ {{ '%.1f'|format(movie.rating) }}</span>
+  </a>
+  <div class="movie-card-body">
+    <h3><a href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">{{ movie.title }}</a></h3>
+    <p class="movie-meta">{{ movie.year }} · {{ movie.duration_minutes }} phút · {{ movie.genre }}</p>
+    <p class="movie-views">{{ '{:,}'.format(movie.views).replace(',', '.') }} lượt xem</p>
+  </div>
+</article>
+{% endmacro %}

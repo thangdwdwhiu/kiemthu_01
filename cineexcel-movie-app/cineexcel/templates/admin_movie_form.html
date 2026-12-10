@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — CineExcel{% endblock %}
+{% block content %}
+<section class="container page-heading reveal is-visible">
+  <p class="eyebrow">Quản trị phim</p>
+  <h1>{{ page_title }}</h1>
+</section>
+<section class="container narrow">
+  <div class="panel reveal is-visible">
+    {% if errors %}
+      <div class="alert alert-danger" role="alert">
+        <ul class="error-list">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <form method="post" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="field"><span>Tên phim *</span>
+        <input type="text" name="title" value="{{ form.get('title','') }}" required>
+      </label>
+      <div class="form-grid">
+        <label class="field"><span>Thể loại *</span>
+          <select name="genre" required>
+            <option value="">Chọn thể loại</option>
+            {% for genre in genres %}
+              <option value="{{ genre }}" {% if form.get('genre') == genre %}selected{% endif %}>{{ genre }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Năm phát hành *</span>
+          <input type="number" name="year" min="1900" max="2100" value="{{ form.get('year','') }}" required>
+        </label>
+        <label class="field"><span>Thời lượng (phút) *</span>
+          <input type="number" name="duration_minutes" min="1" max="600" value="{{ form.get('duration_minutes','') }}" required>
+        </label>
+        <label class="field"><span>Điểm đánh giá (0–10) *</span>
+          <input type="number" name="rating" min="0" max="10" step="0.1" value="{{ form.get('rating','') }}" required>
+        </label>
+        <label class="field"><span>Lượt xem</span>
+          <input type="number" name="views" min="0" value="{{ form.get('views', 0) }}">
+        </label>
+        <label class="field"><span>Đường dẫn poster</span>
+          <input type="text" name="poster_path" value="{{ form.get('poster_path','posters/default.svg') }}" placeholder="posters/default.svg">
+          <small class="field-hint">Đường dẫn tương đối trong thư mục static, ví dụ posters/movie-01.svg</small>
+        </label>
+      </div>
+      <label class="field"><span>Đạo diễn</span>
+        <input type="text" name="director" value="{{ form.get('director','') }}">
+      </label>
+      <label class="field"><span>Diễn viên</span>
+        <input type="text" name="cast" value="{{ form.get('cast','') }}" placeholder="Tên 1, Tên 2, Tên 3">
+      </label>
+      <label class="field"><span>Mô tả</span>
+        <textarea name="description" rows="5">{{ form.get('description','') }}</textarea>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" name="is_featured" value="1" {% if form.get('is_featured') in [1, '1', 'on'] %}checked{% endif %}>
+        <span>Đánh dấu là phim nổi bật (hiện ở trang chủ)</span>
+      </label>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-large" type="submit">{{ submit_label }}</button>
+        <a class="btn btn-ghost btn-large" href="{{ url_for('main.admin_dashboard') }}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

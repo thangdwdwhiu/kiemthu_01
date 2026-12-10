@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Không có quyền truy cập — CineExcel{% endblock %}
+{% block content %}
+<section class="container empty-state reveal is-visible">
+  <div class="empty-icon" aria-hidden="true">🔒</div>
+  <h1>403 — Không có quyền truy cập</h1>
+  <p>Khu vực này chỉ dành cho quản trị viên.</p>
+  <a class="btn btn-primary btn-large" href="{{ url_for('main.index') }}">Về trang chủ</a>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" role="img" aria-label="CĂN NHÀ CUỐI HẺM">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050505"/>
+      <stop offset="1" stop-color="#23301f"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <circle cx="455" cy="235" r="62" fill="#b8e986"/><path d="M150 620 V430 L300 320 L450 430 V620 Z" fill="rgba(0,0,0,.72)"/><path d="M120 445 L300 300 L480 445 L445 445 L300 335 L155 445 Z" fill="#000"/><rect x="265" y="505" width="70" height="115" fill="#b8e986"/><rect x="190" y="465" width="48" height="48" fill="#f7e8a0"/><rect x="362" y="465" width="48" height="48" fill="#f7e8a0"/>
+  <rect width="600" height="900" fill="url(#shade)"/>
+  <text x="300" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#ffffff" letter-spacing="1">CĂN NHÀ</text><text x="300" y="190" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#ffffff" letter-spacing="1">CUỐI HẺM</text>
+  <text x="300" y="812" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#b8e986" letter-spacing="5">KINH DỊ</text>
+  <text x="300" y="852" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#ffffff" opacity="0.85">CINEEXCEL ORIGINAL</text>
+</svg>
