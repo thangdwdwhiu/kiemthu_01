@@ -18,6 +18,7 @@ Tool tự khởi động app ở cổng 5055 với bản sao database tạm, nê
 
 - File test case: `testing/test-cases-cineexcel.xlsx` (6 module, 55 case)
 - Engine dòng lệnh: `python testing/test_case_runner.py --all`
+- Dùng CPH trong VS Code: mở `testing/whitebox_lab.py`, Import Testcases từ `testing/cph_testcases.json`
 - Chi tiết: `testing/README.md`
 
 ## Chạy app

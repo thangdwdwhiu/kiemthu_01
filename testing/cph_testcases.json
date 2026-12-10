@@ -1,0 +1,222 @@
+[
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Họ tên phải có ít nhất 2 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"A\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Họ tên phải có ít nhất 2 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"An\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thửx\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thử Nguyễn Văn Kiểm Thử N\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Họ tên không được dài quá 80 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Vui lòng nhập email."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"abc\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Email chưa đúng định dạng, ví dụ: ban@example.com."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"a@b\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Email chưa đúng định dạng, ví dụ: ban@example.com."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"demo@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"  DEMO@CineExcel.Local  \",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"1234567\",\n    \"confirm_password\": \"1234567\"\n  }\n}",
+    "output": "Mật khẩu phải có ít nhất 8 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"12345678\",\n    \"confirm_password\": \"12345678\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau124\"\n  }\n}",
+    "output": "Mật khẩu nhập lại chưa khớp với mật khẩu."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"A\",\n    \"email\": \"\",\n    \"password\": \"123\",\n    \"confirm_password\": \"456\"\n  }\n}",
+    "output": "Họ tên phải có ít nhất 2 ký tự. | Vui lòng nhập email. | Mật khẩu phải có ít nhất 8 ký tự. | Mật khẩu nhập lại chưa khớp với mật khẩu."
+  },
+  {
+    "input": "{\n  \"fn\": \"check_csrf\",\n  \"args\": {\n    \"expected\": \"\",\n    \"supplied\": \"\"\n  }\n}",
+    "output": "400 Phiên làm việc đã hết hạn. Hãy tải lại trang và thử lại."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"Nguyễn Văn Test\",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"\",\n    \"confirm_password\": \"\"\n  }\n}",
+    "output": "Mật khẩu phải có ít nhất 8 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"validate_registration\",\n  \"args\": {\n    \"full_name\": \"   \",\n    \"email\": \"tc.moi@cineexcel.local\",\n    \"password\": \"MatKhau123\",\n    \"confirm_password\": \"MatKhau123\"\n  }\n}",
+    "output": "Họ tên phải có ít nhất 2 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"demo@cineexcel.local\",\n    \"password\": \"Demo@123\"\n  }\n}",
+    "output": "OK demo@cineexcel.local"
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"\",\n    \"password\": \"Demo@123\"\n  }\n}",
+    "output": "ERR Vui lòng nhập đầy đủ email và mật khẩu."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"demo@cineexcel.local\",\n    \"password\": \"\"\n  }\n}",
+    "output": "ERR Vui lòng nhập đầy đủ email và mật khẩu."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"\",\n    \"password\": \"\"\n  }\n}",
+    "output": "ERR Vui lòng nhập đầy đủ email và mật khẩu."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"demo@cineexcel.local\",\n    \"password\": \"SaiMatKhau\"\n  }\n}",
+    "output": "ERR Email hoặc mật khẩu không đúng."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"khongtontai@cineexcel.local\",\n    \"password\": \"Demo@123\"\n  }\n}",
+    "output": "ERR Email hoặc mật khẩu không đúng."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"  DEMO@CINEEXCEL.LOCAL  \",\n    \"password\": \"Demo@123\"\n  }\n}",
+    "output": "OK demo@cineexcel.local"
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"locked@cineexcel.local\",\n    \"password\": \"Locked@123\"\n  }\n}",
+    "output": "ERR Tài khoản của bạn đang bị khóa. Hãy liên hệ quản trị viên."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"admin@cineexcel.local\",\n    \"password\": \"Admin@123\"\n  }\n}",
+    "output": "OK admin@cineexcel.local"
+  },
+  {
+    "input": "{\n  \"fn\": \"open_admin\",\n  \"args\": {\n    \"role\": \"user\"\n  }\n}",
+    "output": "403"
+  },
+  {
+    "input": "{\n  \"fn\": \"require_login\",\n  \"args\": {\n    \"user\": null,\n    \"next\": \"/profile\"\n  }\n}",
+    "output": "302 /login?next=/profile"
+  },
+  {
+    "input": "{\n  \"fn\": \"open_admin\",\n  \"args\": {\n    \"role\": \"admin\"\n  }\n}",
+    "output": "200"
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"' OR 1=1 --\",\n    \"password\": \"batky\"\n  }\n}",
+    "output": "ERR Email hoặc mật khẩu không đúng."
+  },
+  {
+    "input": "{\n  \"fn\": \"authenticate_user\",\n  \"args\": {\n    \"email\": \"demo@cineexcel.local\",\n    \"password\": \"Demo@123 \"\n  }\n}",
+    "output": "ERR Email hoặc mật khẩu không đúng."
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"query\": \"sao hỏa\",\n    \"page\": 1\n  }\n}",
+    "output": "count=1; page=1; total=1; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"query\": \"Phạm Anh Tuấn\",\n    \"page\": 1\n  }\n}",
+    "output": "count=1; page=1; total=1; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"query\": \"zzzzz\",\n    \"page\": 1\n  }\n}",
+    "output": "count=0; page=1; total=1; first=0"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"genre\": \"Hài\",\n    \"page\": 1\n  }\n}",
+    "output": "count=1; page=1; total=1; first=5"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"sort\": \"rating\",\n    \"page\": 1\n  }\n}",
+    "output": "count=12; page=1; total=2; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"page\": 0\n  }\n}",
+    "output": "count=12; page=1; total=2; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"page\": \"abc\"\n  }\n}",
+    "output": "count=12; page=1; total=2; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"page\": 999\n  }\n}",
+    "output": "count=12; page=2; total=2; first=4"
+  },
+  {
+    "input": "{\n  \"fn\": \"movie_list\",\n  \"args\": {\n    \"sort\": \"khong_hop_le\",\n    \"page\": 1\n  }\n}",
+    "output": "count=12; page=1; total=2; first=3"
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 5,\n    \"comment\": \"Phim rất đáng xem\",\n    \"existing\": false\n  }\n}",
+    "output": "created 5"
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 4,\n    \"comment\": \"Đánh giá cập nhật\",\n    \"existing\": true\n  }\n}",
+    "output": "updated 4"
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 0,\n    \"comment\": \"\",\n    \"existing\": false\n  }\n}",
+    "output": "Hãy chọn điểm đánh giá từ 1 đến 5 sao."
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 6,\n    \"comment\": \"\",\n    \"existing\": false\n  }\n}",
+    "output": "Hãy chọn điểm đánh giá từ 1 đến 5 sao."
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": \"abc\",\n    \"comment\": \"\",\n    \"existing\": false\n  }\n}",
+    "output": "Hãy chọn điểm đánh giá từ 1 đến 5 sao."
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 5,\n    \"comment\": \"Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp tr\",\n    \"existing\": false\n  }\n}",
+    "output": "Bình luận không được dài quá 500 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"review\",\n  \"args\": {\n    \"rating\": 5,\n    \"comment\": \"Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp trắng. Nội dung kiểm thử cho bài kiểm thử hộp t\",\n    \"existing\": false\n  }\n}",
+    "output": "created 5"
+  },
+  {
+    "input": "{\n  \"fn\": \"watchlist\",\n  \"args\": {\n    \"user_id\": 2,\n    \"movie_id\": 7,\n    \"rows\": []\n  }\n}",
+    "output": "added 7"
+  },
+  {
+    "input": "{\n  \"fn\": \"watchlist\",\n  \"args\": {\n    \"user_id\": 2,\n    \"movie_id\": 9999,\n    \"rows\": []\n  }\n}",
+    "output": "404"
+  },
+  {
+    "input": "{\n  \"fn\": \"require_login\",\n  \"args\": {\n    \"user\": null,\n    \"next\": \"/movies/7/watchlist\"\n  }\n}",
+    "output": "302 /login?next=/movies/7/watchlist"
+  },
+  {
+    "input": "{\n  \"fn\": \"check_csrf\",\n  \"args\": {\n    \"expected\": \"\",\n    \"supplied\": \"\"\n  }\n}",
+    "output": "400 Phiên làm việc đã hết hạn. Hãy tải lại trang và thử lại."
+  },
+  {
+    "input": "{\n  \"fn\": \"safe_next_url\",\n  \"args\": {\n    \"raw\": \"https://evil.example\"\n  }\n}",
+    "output": "/"
+  },
+  {
+    "input": "{\n  \"fn\": \"require_login\",\n  \"args\": {\n    \"user\": null,\n    \"next\": \"/watch/3\"\n  }\n}",
+    "output": "302 /login?next=/watch/3"
+  },
+  {
+    "input": "{\n  \"fn\": \"open_admin\",\n  \"args\": {\n    \"role\": \"user\"\n  }\n}",
+    "output": "403"
+  }
+]

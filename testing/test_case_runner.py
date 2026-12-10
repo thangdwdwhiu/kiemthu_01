@@ -248,6 +248,14 @@ class Placeholders:
         self.counter += 1
         return f"{self.stamp}{self.counter:02d}"
 
+    @staticmethod
+    def exact_length(seed: str, length: int) -> str:
+        """Chuỗi đúng `length` ký tự, không bị strip() làm lệch độ dài."""
+        text = (seed * (length // len(seed) + 1))[:length]
+        if text.endswith(" "):
+            text = text[:-1] + "x"
+        return text
+
     def values(self) -> dict[str, str]:
         token = self.new_token()
         comment = "Nội dung kiểm thử cho bài kiểm thử hộp trắng. "
@@ -256,10 +264,10 @@ class Placeholders:
             "{{unique}}": token,
             "{{email}}": f"tc{token}@cineexcel.local",
             "{{name}}": f"Người Test {token}",
-            "{{name80}}": ("Nguyễn Văn Kiểm Thử " * 8)[:80],
-            "{{name81}}": ("Nguyễn Văn Kiểm Thử " * 8)[:81],
-            "{{comment500}}": (comment * 20)[:500],
-            "{{comment501}}": (comment * 20)[:501],
+            "{{name80}}": self.exact_length("Nguyễn Văn Kiểm Thử ", 80),
+            "{{name81}}": self.exact_length("Nguyễn Văn Kiểm Thử ", 81),
+            "{{comment500}}": self.exact_length(comment, 500),
+            "{{comment501}}": self.exact_length(comment, 501),
         }
 
     def resolve(self, value: str, extra: dict[str, str] | None = None) -> str:

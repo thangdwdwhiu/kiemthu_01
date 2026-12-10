@@ -16,8 +16,57 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 | `test_case_demo.py` | Giao diện Tkinter: cây test case theo module, chọn → Chạy → PASS/FAIL |
 | `test_case_runner.py` | Engine đọc Excel và gọi HTTP; chạy được cả dòng lệnh |
 | `code_index.py` | Quét source app bằng `ast`, ánh xạ module test → hàm, tính V(G) ước tính |
+| `whitebox_lab.py` | Bản thu gọn tầng nghiệp vụ + **toàn bộ 55 test case** để chạy bằng CPH, không cần server |
+| `cph_testcases.json` | File 55 test dạng `{input, output}` để Import vào CPH |
 | `build_test_cases.py` | Sinh lại file Excel từ code (khi cần sửa hàng loạt) |
 | `run_demo.bat` | Mở tool demo |
+
+## Dùng với extension CPH (VS Code)
+
+Đây là cách kiểm thử **mức đơn vị**: không cần chạy app, không cần Excel, chỉ hàm và test case.
+
+1. Mở `whitebox_lab.py` trong VS Code.
+2. Mở panel **CPH** ở thanh bên → **Import Testcases** → chọn `cph_testcases.json`.
+3. Panel CPH hiện 55 test, nhóm đúng thứ tự. Bấm một test để chạy: **AC** = đúng, **WA** = sai.
+4. Khi sửa code, bấm **Run All** để chạy lại cả bộ.
+
+Muốn xem trước input/output của một test (để dán tay vào CPH):
+
+```powershell
+..\cineexcel-movie-app\.venv\Scripts\python.exe whitebox_lab.py --case TC-REG-06
+```
+
+Các lệnh khác:
+
+```powershell
+python whitebox_lab.py --list          # danh sách 55 test
+python whitebox_lab.py --all           # chạy hết, in PASS/FAIL
+python whitebox_lab.py --export-json   # sinh lại cph_testcases.json sau khi sửa test
+```
+
+Input của mỗi test là JSON:
+
+```json
+{"fn": "validate_registration",
+ "args": {"full_name": "A", "email": "a@b.vn",
+          "password": "12345678", "confirm_password": "12345678"}}
+```
+
+### Demo "test bắt được lỗi" bằng CPH
+
+Mở `whitebox_lab.py`, đổi trong `validate_registration`:
+
+```python
+elif len(clean_name) > MAX_FULL_NAME_LENGTH:    # đúng
+elif len(clean_name) >= MAX_FULL_NAME_LENGTH:   # cố tình làm sai
+```
+
+Bấm **Run All** → `TC-REG-05` (họ tên đúng 80 ký tự) chuyển **WA**. Đổi lại là AC.
+Đây là bằng chứng test có giá trị thật, không phải viết cho đủ số lượng.
+
+> Lưu ý: `whitebox_lab.py` là **bản sao logic** của `cineexcel/services/*.py` (bỏ Flask/Excel để chạy độc lập). Sửa nghiệp vụ trong app thì sửa lại file này cho khớp.
+>
+> Bẫy đã gặp khi làm bộ test: chuỗi 80 ký tự sinh bằng `("... " * 8)[:80]` có dấu cách ở cuối, bị `strip()` cắt còn 79 → test "biên trên" thực chất không chạm biên. File này dùng `_exact_length()` để đảm bảo đúng độ dài sau khi strip.
 
 ## Tool demo có gì
 
