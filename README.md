@@ -2,12 +2,32 @@
 
 Bài tập môn Kiểm thử phần mềm: web app xem phim (Flask + Excel) và phần kiểm thử hộp trắng trên chính app đó.
 
+## Cài trên máy mới (3 bước)
+
+```powershell
+git clone https://github.com/thangdwdwhiu/kiemthu_01.git
+cd kiemthu_01
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+`setup.ps1` làm 3 việc: tạo `.venv` + cài dependency, nạp 55 test case vào store của CPH, rồi chạy thử bộ test.
+
+Sau đó:
+
+- **Chạy app:** nháy đúp `cineexcel-movie-app\run.bat` → mở http://127.0.0.1:5000
+- **Tool demo:** nháy đúp `testing\run_demo.bat`
+- **CPH:** mở `testing\whitebox_lab.py` → bấm **Run All** → panel hiện 55 test
+
+> Nếu panel CPH hiện "TC 1" rỗng thay vì 55 test: `Ctrl+Shift+P` → **Developer: Reload Window**.
+> Nếu vẫn vậy: bấm nút **Import** (icon cloud-upload) ở footer panel CPH → chọn `testing\cph_testcases.json`.
+
 ## Cấu trúc
 
 ```
-cineexcel-movie-app/     # Source app, tải từ Muse (đã cấu hình chạy được trên Windows)
-testing/                 # 55 test case (Excel) + tool demo Tkinter
-docs/                    # Brief gửi Muse, prompt, tài liệu làm bài
+cineexcel-movie-app/     # Source app, tải từ Muse
+testing/                 # Test case (Excel) + tool demo Tkinter + CPH lab
+docs/                    # Brief gửi Muse, prompt, tài liệu
+setup.ps1                # Cài đặt một lần trên máy mới
 ```
 
 ## Tool demo kiểm thử
@@ -18,7 +38,7 @@ Tool tự khởi động app ở cổng 5055 với bản sao database tạm, nê
 
 - File test case: `testing/test-cases-cineexcel.xlsx` (6 module, 55 case)
 - Engine dòng lệnh: `python testing/test_case_runner.py --all`
-- Dùng CPH trong VS Code: chạy `python testing/make_cph_problem.py` một lần, rồi mở `testing/whitebox_lab.py` và bấm Run All
+- CPH (test mức hàm, không cần server): `testing/whitebox_lab.py` + `testing/cph_testcases.json`
 - Chi tiết: `testing/README.md`
 
 ## Chạy app
@@ -40,11 +60,13 @@ Tài khoản demo:
 |---|---|---|
 | Admin | admin@cineexcel.local | Admin@123 |
 | User | demo@cineexcel.local | Demo@123 |
+| Bị khóa | locked@cineexcel.local | Locked@123 |
 
 ## Ghi chú môi trường
 
-- Python 3.14.7 + venv tại `cineexcel-movie-app/.venv` (đã cài đủ dependency trong `requirements.txt`).
-- Database là file Excel: `cineexcel-movie-app/data/database.xlsx`.
+- Python 3.11+ (đã chạy trên 3.14.7). Venv nằm ở `cineexcel-movie-app/.venv`, **không commit**.
+- Database là file Excel: `cineexcel-movie-app/data/database.xlsx` (đã commit kèm dữ liệu mẫu).
 - Reset dữ liệu demo: `python scripts/seed_database.py --force` (xoá cả tài khoản đã đăng ký).
-- Unit test: `python -m unittest discover -s tests`
+- Unit test của app: `python -m unittest discover -s tests`
 - Smoke test: `python scripts/smoke_test.py`
+- Thư mục `testing/.cph/` là store của extension CPH, phụ thuộc đường dẫn tuyệt đối nên **không commit**; `setup.ps1` (hoặc `testing/make_cph_problem.py`) sinh lại.

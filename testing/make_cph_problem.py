@@ -50,6 +50,9 @@ def vscode_path(path: Path) -> str:
 
 
 def main() -> int:
+    # Console Windows mặc định cp1252 -> in tiếng Việt sẽ vỡ, ép UTF-8.
+    whitebox_lab._force_utf8_io()
+
     if not SOURCE.exists():
         print(f"Không thấy {SOURCE}")
         return 2
