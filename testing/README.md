@@ -15,16 +15,33 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 | `test-cases-cineexcel.xlsx` | 55 test case, chia 6 module, có sheet `Doc`, `TestCases`, `ThongKe`, `CauHinh` |
 | `test_case_demo.py` | Giao diện Tkinter: cây test case theo module, chọn → Chạy → PASS/FAIL |
 | `test_case_runner.py` | Engine đọc Excel và gọi HTTP; chạy được cả dòng lệnh |
+| `code_index.py` | Quét source app bằng `ast`, ánh xạ module test → hàm, tính V(G) ước tính |
 | `build_test_cases.py` | Sinh lại file Excel từ code (khi cần sửa hàng loạt) |
 | `run_demo.bat` | Mở tool demo |
 
 ## Tool demo có gì
 
 - Cây test case nhóm theo module ở cột trái; chọn để xem chi tiết (điều kiện, dữ liệu vào, các bước, kết quả mong đợi, ghi chú hộp trắng).
+- Tab **Code liên quan**: chọn module/test case là hiện đúng hàm đang được kiểm thử, kèm số dòng, độ phức tạp `V(G) ≈` và số điều kiện con; có combobox đổi giữa các hàm cùng module và nút **Mở file** (mở thẳng VS Code đúng dòng).
 - Nút **Chạy test case** / **Chạy cả module** / **Chạy tất cả**; double-click một test case cũng chạy.
 - Kết quả PASS/FAIL hiện ngay trên cây, kèm HTTP status, URL, thời gian chạy và **thông báo app thực tế trả về**.
 - **Xuất kết quả Excel** để nộp kèm báo cáo.
 - Nút **Khởi động app (DB tạm)** và **Mở trong trình duyệt** để thầy xem app song song.
+
+### Ánh xạ module → hàm
+
+Định nghĩa trong `code_index.py`, sửa được dễ dàng:
+
+| Module | Hàm chính hiện ra đầu tiên |
+|---|---|
+| Đăng ký | `validate_registration()` |
+| Đăng nhập | `authenticate_user()` |
+| Tìm kiếm phim | `filter_movies()` |
+| Đánh giá phim | `validate_review()` |
+| Xem sau | `toggle_watchlist()` |
+| Bảo mật | `check_csrf()` |
+
+Một vài test case trỏ thẳng vào hàm riêng (ví dụ `TC-SEC-01` → `check_csrf()`, `TC-LOG-11` → `login_required()`).
 
 ## Chạy dòng lệnh (không cần giao diện)
 
@@ -65,7 +82,7 @@ Thêm test case mới: thêm một dòng trong sheet `TestCases`, giữ đúng t
 ## Kịch bản demo 6 phút trước lớp
 
 1. **(1 phút)** Mở tool → chỉ cây test case 6 module, nói: *"55 test case này được thiết kế bám từng nhánh trong `auth_service.py`, `movie_service.py`, `library_service.py`, không phải bấm ngẫu nhiên."*
-2. **(1 phút)** Chọn `TC-REG-06` (họ tên 81 ký tự) → chỉ phần chi tiết: đây là biên trên + 1, tương ứng nhánh `elif len(clean_name) > 80`.
+2. **(1 phút)** Chọn `TC-REG-06` (họ tên 81 ký tự) → mở tab **Code liên quan**, chỉ hàm `validate_registration()` dòng 38–71, `V(G) ≈ 8`: *"hàm này có 8 điểm quyết định nên cần tối thiểu 8 đường cơ sở; test này phủ nhánh `elif len(clean_name) > 80`."*
 3. **(1 phút)** Bấm **Chạy** → PASS, khung phải hiện HTTP 200 và câu báo lỗi app thật trả về.
 4. **(1 phút)** Chọn `TC-LOG-08` (tài khoản bị khóa) → chạy → PASS. Nhấn mạnh: test này chứng minh nhánh `is_active != 1` có được xử lý.
 5. **(1 phút)** Bấm **Chạy cả module Đăng nhập** → 14/14 PASS, thanh thống kê đổi màu.

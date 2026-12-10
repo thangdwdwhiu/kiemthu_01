@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,13 @@ from test_case_runner import (
     load_workbook_data,
     run_case,
 )
+from code_index import (
+    CASE_FUNCTIONS,
+    FunctionInfo,
+    functions_for_case,
+    functions_for_module,
+    load_functions,
+)
 
 HERE = Path(__file__).resolve().parent
 APP_DIR = (HERE.parent / "cineexcel-movie-app").resolve()
@@ -51,6 +59,13 @@ RED = "#ef4444"
 AMBER = "#f59e0b"
 BORDER = "#2a2f3a"
 
+STRING_RE = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'')
+KEYWORD_RE = re.compile(
+    r"\b(?:def|class|return|if|elif|else|for|while|in|is|not|and|or|try|except|"
+    r"finally|with|as|import|from|raise|pass|continue|break|lambda|yield|assert|"
+    r"None|True|False|self|async|await)\b"
+)
+
 
 class DemoApp:
     def __init__(self, root: tk.Tk, excel_path: Path) -> None:
@@ -60,6 +75,8 @@ class DemoApp:
         self.config: dict[str, str] = {}
         self.case_by_id: dict[str, TestCase] = {}
         self.results: dict[str, Result] = {}
+        self.functions: dict[str, FunctionInfo] = load_functions()
+        self.code_items: list[FunctionInfo] = []
         self.queue: queue.Queue = queue.Queue()
         self.app_process: subprocess.Popen | None = None
         self.temp_dir: str | None = None
@@ -114,7 +131,29 @@ class DemoApp:
         style.map("Accent.TButton", background=[("active", "#fb923c"), ("disabled", "#4a3524")],
                   foreground=[("disabled", "#8a7460")])
         style.configure("TEntry", fieldbackground=PANEL_ALT, foreground=FG, borderwidth=0, insertcolor=FG)
+        style.configure(
+            "TCombobox", fieldbackground=PANEL_ALT, background=PANEL_ALT,
+            foreground=FG, arrowcolor=MUTED, borderwidth=0, padding=(6, 4),
+        )
+        style.map(
+            "TCombobox",
+            fieldbackground=[("readonly", PANEL_ALT)],
+            foreground=[("readonly", FG)],
+            selectbackground=[("readonly", PANEL_ALT)],
+            selectforeground=[("readonly", FG)],
+        )
         style.configure("TNotebook", background=BG, borderwidth=0)
+        style.configure(
+            "TNotebook.Tab", background=PANEL, foreground=MUTED, padding=(14, 7),
+            borderwidth=0, lightcolor=PANEL, bordercolor=BG, darkcolor=PANEL,
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", PANEL_ALT)],
+            foreground=[("selected", ACCENT)],
+            lightcolor=[("selected", PANEL_ALT)],
+            darkcolor=[("selected", PANEL_ALT)],
+        )
         style.configure("TPanedwindow", background=BG)
         style.configure("Sash", sashwidth=6, background=BG)
 
@@ -164,19 +203,41 @@ class DemoApp:
 
         right = ttk.Frame(middle, style="Panel.TFrame")
         middle.add(right, weight=3)
+
+        tabbar = tk.Frame(right, bg=PANEL)
+        tabbar.pack(fill="x")
+        self.tab_body = tk.Frame(right, bg=PANEL)
+        self.tab_body.pack(fill="both", expand=True)
+        self.detail_frame = tk.Frame(self.tab_body, bg=PANEL)
+        self.code_frame = tk.Frame(self.tab_body, bg=PANEL)
+        for frame in (self.detail_frame, self.code_frame):
+            frame.place(relx=0, rely=0, relwidth=1, relheight=1)
+
+        self.tab_buttons = {
+            "detail": self._make_tab_button(tabbar, "Chi tiết test case", "detail"),
+            "code": self._make_tab_button(tabbar, "Code liên quan", "code"),
+        }
+
         self.detail = tk.Text(
-            right, wrap="word", bg=PANEL, fg=FG, relief="flat", borderwidth=0,
+            self.detail_frame, wrap="word", bg=PANEL, fg=FG, relief="flat", borderwidth=0,
             font=("Segoe UI", 10), padx=16, pady=14, spacing1=2, spacing3=2,
         )
-        self.detail.pack(fill="both", expand=True)
+        detail_scroll = ttk.Scrollbar(self.detail_frame, orient="vertical", command=self.detail.yview)
+        self.detail.configure(yscrollcommand=detail_scroll.set)
+        self.detail.pack(side="left", fill="both", expand=True)
+        detail_scroll.pack(side="right", fill="y")
         self.detail.tag_configure("h1", foreground=FG, font=("Segoe UI Semibold", 14), spacing3=6)
         self.detail.tag_configure("h2", foreground=ACCENT, font=("Segoe UI Semibold", 9), spacing1=10)
         self.detail.tag_configure("body", foreground=FG)
         self.detail.tag_configure("muted", foreground=MUTED)
+        self.detail.tag_configure("code", foreground="#93c5fd", font=("Consolas", 9))
         self.detail.tag_configure("ok", foreground=GREEN, font=("Segoe UI Semibold", 11))
         self.detail.tag_configure("bad", foreground=RED, font=("Segoe UI Semibold", 11))
         self.detail.tag_configure("warn", foreground=AMBER, font=("Segoe UI Semibold", 11))
         self.detail.configure(state="disabled")
+
+        self._build_code_tab(self.code_frame)
+        self._select_tab("detail")
 
         footer = ttk.Frame(self.root, padding=(18, 0, 18, 12))
         footer.pack(fill="x")
@@ -203,6 +264,159 @@ class DemoApp:
         self.log.configure(state="disabled")
 
     # ------------------------------------------------------------------
+    # Tab "Code liên quan"
+    # ------------------------------------------------------------------
+    def _make_tab_button(self, parent: tk.Frame, text: str, key: str) -> tk.Button:
+        button = tk.Button(
+            parent, text=text, bd=0, relief="flat", bg=PANEL, fg=MUTED,
+            activebackground=PANEL_ALT, activeforeground=ACCENT,
+            font=("Segoe UI Semibold", 9), padx=16, pady=8, cursor="hand2",
+            command=lambda: self._select_tab(key),
+        )
+        button.pack(side="left")
+        return button
+
+    def _select_tab(self, key: str) -> None:
+        self.active_tab = key
+        for name, button in self.tab_buttons.items():
+            selected = name == key
+            button.configure(
+                bg=PANEL_ALT if selected else PANEL,
+                fg=ACCENT if selected else MUTED,
+            )
+        (self.code_frame if key == "code" else self.detail_frame).lift()
+
+    def _build_code_tab(self, parent: tk.Frame) -> None:
+        toolbar = ttk.Frame(parent, style="Panel.TFrame", padding=(10, 8, 10, 6))
+        toolbar.pack(fill="x")
+
+        row1 = ttk.Frame(toolbar, style="Panel.TFrame")
+        row1.pack(fill="x")
+        ttk.Label(row1, text="Hàm đang kiểm thử", style="Muted.TLabel").pack(side="left")
+        self.code_var = tk.StringVar()
+        self.code_combo = ttk.Combobox(
+            row1, textvariable=self.code_var, state="readonly", width=44
+        )
+        self.code_combo.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        self.code_combo.bind("<<ComboboxSelected>>", self._on_code_select)
+
+        row2 = ttk.Frame(toolbar, style="Panel.TFrame")
+        row2.pack(fill="x", pady=(6, 0))
+        self.code_meta = ttk.Label(row2, text="", style="Muted.TLabel")
+        self.code_meta.pack(side="left")
+        ttk.Button(row2, text="Mở file", command=self._open_code_file).pack(side="right")
+
+        wrapper = ttk.Frame(parent, style="Panel.TFrame")
+        wrapper.pack(fill="both", expand=True)
+        self.code_text = tk.Text(
+            wrapper, wrap="none", bg="#0b0d12", fg="#d6dae2", relief="flat",
+            borderwidth=0, font=("Consolas", 9), padx=10, pady=10,
+        )
+        vbar = ttk.Scrollbar(wrapper, orient="vertical", command=self.code_text.yview)
+        hbar = ttk.Scrollbar(wrapper, orient="horizontal", command=self.code_text.xview)
+        self.code_text.configure(yscrollcommand=vbar.set, xscrollcommand=hbar.set)
+        self.code_text.grid(row=0, column=0, sticky="nsew")
+        vbar.grid(row=0, column=1, sticky="ns")
+        hbar.grid(row=1, column=0, sticky="ew")
+        wrapper.rowconfigure(0, weight=1)
+        wrapper.columnconfigure(0, weight=1)
+
+        self.code_text.tag_configure("lineno", foreground="#4b5563")
+        self.code_text.tag_configure("kw", foreground="#c792ea")
+        self.code_text.tag_configure("str", foreground="#a5d6a7")
+        self.code_text.tag_configure("com", foreground="#6b7280", font=("Consolas", 9, "italic"))
+        self.code_text.tag_configure("empty", foreground=MUTED, font=("Segoe UI", 10))
+        self.code_text.configure(state="disabled")
+
+    def _update_code_for_selection(self) -> None:
+        case = self._current_case()
+        if case:
+            items = functions_for_case(case.tc_id, case.module, self.functions)
+            preferred = CASE_FUNCTIONS.get(case.tc_id)
+        else:
+            module = self._current_module()
+            items = functions_for_module(module, self.functions) if module else []
+            preferred = None
+
+        self.code_items = items
+        self.code_combo.configure(values=[item.label for item in items])
+        if not items:
+            self.code_var.set("")
+            self.code_meta.configure(text="")
+            self._show_code_placeholder(
+                "Chọn một test case hoặc module ở cột bên trái để xem hàm liên quan."
+            )
+            return
+
+        index = 0
+        if preferred:
+            for position, item in enumerate(items):
+                if item.key == preferred:
+                    index = position
+                    break
+        self.code_combo.current(index)
+        self._render_code(items[index])
+
+    def _on_code_select(self, _event=None) -> None:
+        index = self.code_combo.current()
+        if 0 <= index < len(self.code_items):
+            self._render_code(self.code_items[index])
+
+    def _show_code_placeholder(self, message: str) -> None:
+        self.code_text.configure(state="normal")
+        self.code_text.delete("1.0", "end")
+        self.code_text.insert("end", message, "empty")
+        self.code_text.configure(state="disabled")
+
+    def _render_code(self, info: FunctionInfo) -> None:
+        lines = info.source.splitlines()
+        self.code_text.configure(state="normal")
+        self.code_text.delete("1.0", "end")
+
+        for row, line in enumerate(lines, start=1):
+            prefix = f"{info.lineno + row - 1:>4} "
+            self.code_text.insert("end", prefix, "lineno")
+            self.code_text.insert("end", line + "\n")
+            self._highlight_line(row, line, len(prefix))
+
+        self.code_text.configure(state="disabled")
+        self.code_meta.configure(
+            text=(
+                f"V(G) ≈ {info.complexity}  ·  {info.conditions} điều kiện con  ·  "
+                f"{len(lines)} dòng"
+            )
+        )
+
+    def _highlight_line(self, row: int, line: str, offset: int) -> None:
+        text = self.code_text
+        spans = [(match.start(), match.end()) for match in STRING_RE.finditer(line)]
+
+        for start, end in spans:
+            text.tag_add("str", f"{row}.{offset + start}", f"{row}.{offset + end}")
+
+        for match in KEYWORD_RE.finditer(line):
+            if any(start <= match.start() < end for start, end in spans):
+                continue
+            text.tag_add("kw", f"{row}.{offset + match.start()}", f"{row}.{offset + match.end()}")
+
+        comment_at = line.find("#")
+        if comment_at != -1 and not any(start <= comment_at < end for start, end in spans):
+            text.tag_add("com", f"{row}.{offset + comment_at}", f"{row}.{offset + len(line)}")
+
+    def _open_code_file(self) -> None:
+        index = self.code_combo.current()
+        if not (0 <= index < len(self.code_items)):
+            return
+        info = self.code_items[index]
+        try:
+            subprocess.Popen(f'code -g "{info.path}:{info.lineno}"', shell=True)
+        except Exception:  # noqa: BLE001
+            try:
+                os.startfile(str(info.path))  # type: ignore[attr-defined]
+            except Exception as exc:  # noqa: BLE001
+                self._log(f"Không mở được file: {exc}", "error")
+
+    # ------------------------------------------------------------------
     # Nạp dữ liệu
     # ------------------------------------------------------------------
     def _load_excel(self, path: Path) -> None:
@@ -219,6 +433,9 @@ class DemoApp:
             self.base_var.set(self.config["base_url"])
         self._populate_tree()
         self._show_module_summary(None)
+        self.code_items = []
+        self.code_combo.configure(values=[])
+        self._show_code_placeholder("Chọn một test case hoặc module ở cột bên trái để xem hàm liên quan.")
         self._log(f"Đã nạp {len(self.cases)} test case từ {path.name}", "accent")
 
     def _populate_tree(self) -> None:
@@ -266,11 +483,49 @@ class DemoApp:
         for case in self.cases:
             if case.module not in modules:
                 modules.append(case.module)
-        lines: list[tuple[str, str]] = [("Chọn một test case ở cột bên trái\n", "h1")]
+
+        if module:
+            group = [case for case in self.cases if case.module == module]
+            passed = sum(
+                1 for case in group
+                if self.results.get(case.tc_id, Result(case.tc_id, module, "")).passed
+            )
+            counts = {
+                kind: sum(1 for case in group if case.loai == kind)
+                for kind in ("Positive", "Negative", "Boundary", "Security")
+            }
+            lines: list[tuple[str, str]] = [
+                (f"{module}\n", "h1"),
+                (f"{len(group)} test case · đã PASS {passed}/{len(group)}\n", "muted"),
+                ("Các hàm liên quan\n", "h2"),
+            ]
+            for info in functions_for_module(module, self.functions):
+                lines.append((f"  {info.name}()", "body"))
+                lines.append((
+                    f"   V(G) ≈ {info.complexity} · {info.conditions} điều kiện con · "
+                    f"{info.rel_path}:{info.lineno}-{info.end_lineno}\n",
+                    "muted",
+                ))
+            if not functions_for_module(module, self.functions):
+                lines.append(("  (chưa cấu hình hàm cho module này)\n", "muted"))
+            lines.append(("\nThành phần test\n", "h2"))
+            lines.append((
+                f"  Positive: {counts['Positive']} · Negative: {counts['Negative']} · "
+                f"Boundary: {counts['Boundary']} · Security: {counts['Security']}\n",
+                "body",
+            ))
+            lines.append(("\nMở tab “Code liên quan” để xem source của từng hàm.\n", "muted"))
+            self._write(lines)
+            return
+
+        lines = [("Chọn một test case ở cột bên trái\n", "h1")]
         lines.append(("Bộ test case hiện có\n", "h2"))
         for name in modules:
             group = [case for case in self.cases if case.module == name]
-            passed = sum(1 for case in group if self.results.get(case.tc_id, Result(case.tc_id, name, "")).passed)
+            passed = sum(
+                1 for case in group
+                if self.results.get(case.tc_id, Result(case.tc_id, name, "")).passed
+            )
             lines.append((f"  {name}: {len(group)} test case", "body"))
             lines.append((f"   → đã PASS {passed}/{len(group)}\n", "muted"))
         lines.append(("\nCách dùng\n", "h2"))
@@ -278,8 +533,9 @@ class DemoApp:
             "1. Bấm “Khởi động app (DB tạm)” để chạy app với bản sao database,\n"
             "   tránh làm bẩn file Excel thật.\n"
             "2. Chọn test case → bấm “Chạy test case” (hoặc double-click).\n"
-            "3. Kết quả PASS/FAIL hiện ngay trên cây và ở khung bên phải.\n"
-            "4. “Xuất kết quả Excel” để nộp kèm báo cáo.\n",
+            "3. Tab “Code liên quan” hiện đúng hàm đang được kiểm thử.\n"
+            "4. Kết quả PASS/FAIL hiện ngay trên cây và ở khung bên phải.\n"
+            "5. “Xuất kết quả Excel” để nộp kèm báo cáo.\n",
             "muted",
         ))
         self._write(lines)
@@ -292,6 +548,15 @@ class DemoApp:
         meta = " · ".join(part for part in (case.loai, case.ky_thuat, f"ưu tiên {case.uu_tien}" if case.uu_tien else "") if part)
         if meta:
             lines.append((meta + "\n", "muted"))
+
+        related = functions_for_case(case.tc_id, case.module, self.functions)
+        if related:
+            info = related[0]
+            lines.append((
+                f"Hàm liên quan: {info.name}()  ·  V(G) ≈ {info.complexity}  "
+                f"·  {info.conditions} điều kiện con  ·  {info.rel_path}:{info.lineno}\n",
+                "code",
+            ))
 
         sections = [
             ("Điều kiện trước", case.tien_dk),
@@ -344,6 +609,7 @@ class DemoApp:
             self._show_case(case)
         else:
             self._show_module_summary(self._current_module())
+        self._update_code_for_selection()
 
     def _on_double_click(self, _event=None) -> None:
         if self._current_case():
