@@ -17,7 +17,8 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 | `test_case_runner.py` | Engine đọc Excel và gọi HTTP; chạy được cả dòng lệnh |
 | `code_index.py` | Quét source app bằng `ast`, ánh xạ module test → hàm, tính V(G) ước tính |
 | `whitebox_lab.py` | Bản thu gọn tầng nghiệp vụ + **toàn bộ 55 test case** để chạy bằng CPH, không cần server |
-| `cph_testcases.json` | File 55 test dạng `{input, output}` để Import vào CPH |
+| `make_cph_problem.py` | Ghi 55 test vào store `.cph/*.prob` để CPH tự nạp, không cần Import |
+| `cph_testcases.json` | File 55 test dạng `{input, output}` (dự phòng cho bản CPH có nút Import) |
 | `build_test_cases.py` | Sinh lại file Excel từ code (khi cần sửa hàng loạt) |
 | `run_demo.bat` | Mở tool demo |
 
@@ -25,10 +26,22 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 
 Đây là cách kiểm thử **mức đơn vị**: không cần chạy app, không cần Excel, chỉ hàm và test case.
 
+### Bước 1 — nạp test vào CPH (chạy 1 lần)
+
+```powershell
+python testing/make_cph_problem.py
+```
+
+Script ghi file `.cph/.whitebox_lab.py_<md5>.prob` — đúng định dạng CPH dùng để lưu test của một file. Tên file phụ thuộc đường dẫn tuyệt đối của project, nên chuyển máy thì chạy lại lệnh này.
+
+### Bước 2 — mở file và chạy
+
 1. Mở `whitebox_lab.py` trong VS Code.
-2. Mở panel **CPH** ở thanh bên → **Import Testcases** → chọn `cph_testcases.json`.
-3. Panel CPH hiện 55 test, nhóm đúng thứ tự. Bấm một test để chạy: **AC** = đúng, **WA** = sai.
-4. Khi sửa code, bấm **Run All** để chạy lại cả bộ.
+2. Bấm nút **Run All** của CPH (hoặc nút play trên thanh trạng thái).
+3. Panel hiện **55 test**, bấm từng test để chạy: **AC** = đúng, **WA** = sai.
+
+> Nếu panel vẫn trống: `Ctrl+Shift+P` → **Developer: Reload Window** rồi thử lại.
+> Một số bản CPH có nút **Import Testcases** thì có thể import `cph_testcases.json` thay cho bước 1.
 
 Muốn xem trước input/output của một test (để dán tay vào CPH):
 

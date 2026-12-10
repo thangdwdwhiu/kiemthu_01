@@ -1,3 +1,6 @@
 # Không commit file zip bàn giao và môi trường ảo
 *.zip
 **/.venv/
+
+# Store test case của extension CPH: sinh lại bằng testing/make_cph_problem.py
+testing/.cph/

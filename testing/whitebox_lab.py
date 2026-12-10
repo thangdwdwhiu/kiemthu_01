@@ -13,11 +13,15 @@ biến TESTS ở cuối file.
 
 CÁCH DÙNG VỚI CPH
 -----------------
-1. Mở file này trong VS Code.
-2. Mở panel CPH (icon ở thanh bên) -> "Import Testcases" -> chọn
-   `cph_testcases.json` (nằm cạnh file này).
-3. Trong panel CPH sẽ có 55 test. Bấm từng test để chạy: AC = đúng, WA = sai.
-4. Muốn xem 1 test trước khi chạy:
+1. Chạy một lần để nạp test vào store của CPH:
+       python make_cph_problem.py
+   (Script ghi file .cph/.whitebox_lab.py_<md5>.prob - đúng định dạng CPH dùng)
+2. Mở file này trong VS Code, bấm nút Run All của CPH -> panel hiện 55 test.
+   Nếu panel vẫn trống: Ctrl+Shift+P -> "Developer: Reload Window".
+3. Bấm từng test để chạy: AC = đúng, WA = sai.
+4. Bản CPH nào có nút "Import Testcases" thì có thể import `cph_testcases.json`
+   thay cho bước 1.
+5. Muốn xem 1 test trước khi chạy:
        python whitebox_lab.py --case TC-REG-06
    Lệnh này in ra input JSON (dán vào CPH nếu muốn tạo test tay), kết quả
    mong đợi và kết quả thực tế.
