@@ -796,7 +796,23 @@ def export_json(path: Path) -> None:
     print("Trong VS Code: mở panel CPH -> Import Testcases -> chọn file này.")
 
 
+def _force_utf8_io() -> None:
+    """Ép UTF-8 cho stdin/stdout/stderr.
+
+    CPH chạy file qua pipe trên Windows: Python lấy encoding theo locale
+    (thường là cp1252/cp437), nên in tiếng Việt sẽ ném UnicodeEncodeError và
+    test hiện "Traceback" thay vì kết quả. Đây chính là lỗi làm các test có
+    thông báo tiếng Việt bị FAIL oan.
+    """
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str]) -> int:
+    _force_utf8_io()
     if not argv or argv[0] not in {"--list", "--all", "--case", "--export-json"}:
         raw = sys.stdin.read().strip()
         if not raw:
