@@ -28,6 +28,15 @@ DEMO_USER = {
     "role": "user",
 }
 
+# Tài khoản bị khóa, dùng làm dữ liệu kiểm thử cho nhánh
+# "Tài khoản của bạn đang bị khóa" trong auth_service.authenticate_user().
+DEMO_LOCKED = {
+    "full_name": "Tài khoản bị khóa",
+    "email": "locked@cineexcel.local",
+    "password": "Locked@123",
+    "role": "user",
+}
+
 # title, year, duration, genre, director, cast, description, rating, views, featured
 _MOVIE_ROWS: list[tuple[Any, ...]] = [
     (
@@ -261,6 +270,18 @@ def seed_database(repo: ExcelRepository, force: bool = False) -> bool:
             "password_hash": hash_password(DEMO_USER["password"]),
             "role": DEMO_USER["role"],
             "is_active": 1,
+            "created_at": now,
+            "last_login_at": "",
+        },
+    )
+    repo.append_row(
+        "Users",
+        {
+            "full_name": DEMO_LOCKED["full_name"],
+            "email": DEMO_LOCKED["email"],
+            "password_hash": hash_password(DEMO_LOCKED["password"]),
+            "role": DEMO_LOCKED["role"],
+            "is_active": 0,
             "created_at": now,
             "last_login_at": "",
         },
