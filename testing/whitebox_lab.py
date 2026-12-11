@@ -8,15 +8,16 @@ bản *thu gọn* của tầng nghiệp vụ (`cineexcel/services/*.py` + vài h
 `routes.py`) để chạy **unit test trực tiếp bằng CPH**, không cần server, không
 cần Flask, không cần Excel.
 
-Toàn bộ 55 test case trong `test-cases-cineexcel.xlsx` được nhúng sẵn trong
-biến TESTS ở cuối file.
+66 test case mức hàm được nhúng sẵn trong biến TESTS ở cuối file. Các case cần
+token/HTTP thật (đăng ký qua web, đặt lại mật khẩu bằng liên kết) được kiểm thử
+trong `test_case_runner.py` và `scripts/smoke_test.py`.
 
 CÁCH DÙNG VỚI CPH
 -----------------
 1. Chạy một lần để nạp test vào store của CPH:
        python make_cph_problem.py
    (Script ghi file .cph/.whitebox_lab.py_<md5>.prob - đúng định dạng CPH dùng)
-2. Mở file này trong VS Code, bấm nút Run All của CPH -> panel hiện 55 test.
+2. Mở file này trong VS Code, bấm nút Run All của CPH -> panel hiện 66 test.
    Nếu panel vẫn trống: Ctrl+Shift+P -> "Developer: Reload Window".
 3. Bấm từng test để chạy: AC = đúng, WA = sai.
 4. Bản CPH nào có nút "Import Testcases" thì có thể import `cph_testcases.json`
@@ -28,7 +29,7 @@ CÁCH DÙNG VỚI CPH
 
 CHẠY BẰNG DÒNG LỆNH (không cần CPH)
 -----------------------------------
-    python whitebox_lab.py --list        # liệt kê 55 test
+    python whitebox_lab.py --list        # liệt kê 66 test
     python whitebox_lab.py --all         # chạy hết, in PASS/FAIL
     python whitebox_lab.py --case TC-REV-06
     python whitebox_lab.py --export-json # sinh lại cph_testcases.json
@@ -66,8 +67,10 @@ from __future__ import annotations
 import hmac
 import json
 import re
+import secrets
 import sys
 import unicodedata
+from datetime import datetime, timedelta
 from pathlib import Path
 
 # ======================================================================
@@ -247,6 +250,67 @@ def authenticate_user(
 def is_admin(user: dict | None) -> bool:
     """auth_service.is_admin"""
     return bool(user) and user.get("role") == "admin"
+
+
+RESET_TOKEN_TTL_MINUTES = 30
+
+
+def validate_new_password(new_password: str, confirm_password: str) -> list[str]:
+    """auth_service.validate_new_password - V(G) ≈ 3."""
+    errors: list[str] = []
+    if len(new_password or "") < MIN_PASSWORD_LENGTH:
+        errors.append(f"Mật khẩu mới phải có ít nhất {MIN_PASSWORD_LENGTH} ký tự.")
+    if new_password != confirm_password:
+        errors.append("Mật khẩu nhập lại chưa khớp với mật khẩu mới.")
+    return errors
+
+
+def validate_password_change(
+    current_password: str,
+    new_password: str,
+    confirm_password: str,
+    password_hash: str,
+) -> list[str]:
+    """auth_service.validate_password_change - V(G) ≈ 6."""
+    if not current_password or not new_password or not confirm_password:
+        return ["Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận."]
+
+    errors: list[str] = []
+    if not verify_password(password_hash, current_password):
+        errors.append("Mật khẩu hiện tại không đúng.")
+
+    errors.extend(validate_new_password(new_password, confirm_password))
+
+    if new_password == current_password:
+        errors.append("Mật khẩu mới phải khác mật khẩu hiện tại.")
+
+    return errors
+
+
+def create_reset_token(now: datetime | None = None) -> tuple[str, str]:
+    """auth_service.create_reset_token"""
+    moment = now or datetime.now()
+    expires = moment + timedelta(minutes=RESET_TOKEN_TTL_MINUTES)
+    return secrets.token_urlsafe(32), expires.isoformat(timespec="seconds")
+
+
+def is_reset_token_valid(
+    user: dict | None, token: str, now: datetime | None = None
+) -> bool:
+    """auth_service.is_reset_token_valid - V(G) ≈ 7."""
+    if not user:
+        return False
+    stored = str(user.get("reset_token") or "")
+    expires_raw = str(user.get("reset_expires_at") or "")
+    if not stored or not token or not expires_raw:
+        return False
+    if not hmac.compare_digest(stored, token):
+        return False
+    try:
+        expires = datetime.fromisoformat(expires_raw)
+    except ValueError:
+        return False
+    return (now or datetime.now()) < expires
 
 
 def _searchable_text(movie: dict) -> str:
@@ -450,6 +514,28 @@ def _admin(payload: dict) -> str:
     return open_admin({"role": role} if role else None)
 
 
+def _password_change(payload: dict) -> str:
+    args = payload.get("args", {})
+    errors = validate_password_change(
+        args.get("current", ""),
+        args.get("new", ""),
+        args.get("confirm", ""),
+        args.get("hash", ""),
+    )
+    return " | ".join(errors) if errors else "OK"
+
+
+def _reset_token(payload: dict) -> str:
+    args = payload.get("args", {})
+    user = {
+        "reset_token": args.get("stored", ""),
+        "reset_expires_at": args.get("expires", ""),
+    }
+    now_raw = args.get("now")
+    now = datetime.fromisoformat(now_raw) if now_raw else None
+    return "OK" if is_reset_token_valid(user, args.get("token", ""), now) else "INVALID"
+
+
 HANDLERS = {
     "validate_registration": _registration,
     "authenticate_user": _login,
@@ -460,6 +546,8 @@ HANDLERS = {
     "safe_next_url": _safe_next,
     "require_login": _require_login,
     "open_admin": _admin,
+    "password_change": _password_change,
+    "reset_token": _reset_token,
 }
 
 
@@ -724,6 +812,65 @@ TESTS: list[dict] = [
           "302 /login?next=/watch/3"),
     _case("TC-SEC-04", "Bảo mật", "Người dùng thường gọi API xóa phim của admin",
           "open_admin", {"role": "user"}, "403"),
+
+    # ---------------- ĐỔI MẬT KHẨU ----------------
+    _case("TC-PWD-01", "Đổi mật khẩu", "Dữ liệu hợp lệ",
+          "password_change",
+          {"current": "Demo@123", "new": "MatKhauMoi@1",
+           "confirm": "MatKhauMoi@1", "hash": "HASH::Demo@123"},
+          "OK"),
+    _case("TC-PWD-02", "Đổi mật khẩu", "Thiếu mật khẩu hiện tại",
+          "password_change",
+          {"current": "", "new": "MatKhauMoi@1",
+           "confirm": "MatKhauMoi@1", "hash": "HASH::Demo@123"},
+          "Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận."),
+    _case("TC-PWD-03", "Đổi mật khẩu", "Sai mật khẩu hiện tại",
+          "password_change",
+          {"current": "SaiMatKhau", "new": "MatKhauMoi@1",
+           "confirm": "MatKhauMoi@1", "hash": "HASH::Demo@123"},
+          "Mật khẩu hiện tại không đúng."),
+    _case("TC-PWD-04", "Đổi mật khẩu", "Mật khẩu mới 7 ký tự (biên dưới - 1)",
+          "password_change",
+          {"current": "Demo@123", "new": "1234567",
+           "confirm": "1234567", "hash": "HASH::Demo@123"},
+          "Mật khẩu mới phải có ít nhất 8 ký tự."),
+    _case("TC-PWD-05", "Đổi mật khẩu", "Nhập lại mật khẩu không khớp",
+          "password_change",
+          {"current": "Demo@123", "new": "MatKhauMoi@1",
+           "confirm": "KhacMatKhau@1", "hash": "HASH::Demo@123"},
+          "Mật khẩu nhập lại chưa khớp với mật khẩu mới."),
+    _case("TC-PWD-06", "Đổi mật khẩu", "Mật khẩu mới trùng mật khẩu hiện tại",
+          "password_change",
+          {"current": "Demo@123", "new": "Demo@123",
+           "confirm": "Demo@123", "hash": "HASH::Demo@123"},
+          "Mật khẩu mới phải khác mật khẩu hiện tại."),
+
+    # ---------------- TOKEN QUÊN MẬT KHẨU ----------------
+    _case("TC-TOK-01", "Quên mật khẩu", "Token đúng và còn hạn",
+          "reset_token",
+          {"stored": "token-abc", "token": "token-abc",
+           "expires": "2026-01-01T12:30:00", "now": "2026-01-01T12:00:00"},
+          "OK"),
+    _case("TC-TOK-02", "Quên mật khẩu", "Token không khớp",
+          "reset_token",
+          {"stored": "token-abc", "token": "token-xyz",
+           "expires": "2026-01-01T12:30:00", "now": "2026-01-01T12:00:00"},
+          "INVALID"),
+    _case("TC-TOK-03", "Quên mật khẩu", "Đúng thời điểm hết hạn (biên)",
+          "reset_token",
+          {"stored": "token-abc", "token": "token-abc",
+           "expires": "2026-01-01T12:30:00", "now": "2026-01-01T12:30:00"},
+          "INVALID"),
+    _case("TC-TOK-04", "Quên mật khẩu", "Thời điểm hết hạn không hợp lệ",
+          "reset_token",
+          {"stored": "token-abc", "token": "token-abc",
+           "expires": "khong-phai-ngay", "now": "2026-01-01T12:00:00"},
+          "INVALID"),
+    _case("TC-TOK-05", "Quên mật khẩu", "Tài khoản chưa có token",
+          "reset_token",
+          {"stored": "", "token": "token-abc",
+           "expires": "2026-01-01T12:30:00", "now": "2026-01-01T12:00:00"},
+          "INVALID"),
 ]
 
 
@@ -817,7 +964,7 @@ def main(argv: list[str]) -> int:
         raw = sys.stdin.read().strip()
         if not raw:
             print("Không có dữ liệu trên stdin.")
-            print("Chạy 'python whitebox_lab.py --list' để xem 55 test case,")
+            print("Chạy 'python whitebox_lab.py --list' để xem 66 test case,")
             print("hoặc mở panel CPH và Import Testcases từ cph_testcases.json.")
             return 0
         try:

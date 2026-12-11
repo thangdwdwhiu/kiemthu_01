@@ -26,7 +26,10 @@ CineExcel là một web app xem phim thật, chạy được trên máy cá nhâ
 | `/watch/<id>` | Trang xem phim | Trình phát video HTML5 (clip demo local 8 giây), ghi lịch sử xem + tăng lượt xem. Cần đăng nhập |
 | `/register` | Đăng ký | Validate họ tên, email, mật khẩu ≥ 8 ký tự, nhập lại mật khẩu, email trùng. Đăng ký xong tự đăng nhập |
 | `/login` | Đăng nhập | Kiểm tra email + mật khẩu băm, cập nhật `last_login_at`. Sai mật khẩu hoặc email không tồn tại đều báo chung một câu: "Email hoặc mật khẩu không đúng." |
-| `/profile` | Thư viện của tôi | Phim đã lưu xem sau, lịch sử đã xem gần đây, các đánh giá của bạn |
+| `/forgot-password` | Quên mật khẩu | Nhập email, sinh token đặt lại (hạn 30 phút). Chế độ demo hiện liên kết ngay trên trang vì chưa có mail server |
+| `/reset-password/<token>` | Đặt lại mật khẩu | Token dùng một lần; kiểm tra độ dài và nhập lại mật khẩu |
+| `/profile` | Thư viện của tôi | Phim đã lưu xem sau, lịch sử đã xem gần đây, các đánh giá của bạn, form đổi mật khẩu |
+| `/profile/password` | Đổi mật khẩu (POST) | Kiểm tra mật khẩu hiện tại, độ dài, nhập lại, và phải khác mật khẩu cũ |
 | `/admin` | Quản trị (chỉ admin) | Thống kê, bảng phim (thêm/sửa/xóa), bảng tài khoản (không hiển thị mật khẩu băm) |
 | `/admin/movies/new` | Thêm phim | Form validate đầy đủ, ghi vào sheet `Movies` |
 | `/admin/movies/<id>/edit` | Sửa phim | Cập nhật thông tin phim trong Excel |
@@ -126,6 +129,8 @@ Không có `--force`, script chỉ seed khi sheet `Users` đang trống.
 |---|---|---|
 | Quản trị viên (admin) | `admin@cineexcel.local` | `Admin@123` |
 | Người dùng thường | `demo@cineexcel.local` | `Demo@123` |
+| Tài khoản bị khóa (test) | `locked@cineexcel.local` | `Locked@123` |
+| Tài khoản test đổi mật khẩu | `changepw@cineexcel.local` | `Change@123` |
 
 Bạn cũng có thể tự đăng ký tài khoản mới tại `/register`. Tài khoản mới luôn có vai trò người dùng thường; chỉ tài khoản admin ở trên mới vào được `/admin`.
 
@@ -170,7 +175,7 @@ cineexcel-movie-app/
 - **Bắt đầu từ `cineexcel/services/`**: mỗi hàm nghiệp vụ là một hàm thuần túy, nhận dữ liệu vào và trả kết quả/lỗi ra, rất hợp để vẽ đồ thị luồng và thiết kế test case theo nhánh. Ví dụ: `validate_registration()`, `authenticate_user()`, `filter_movies()`, `paginate()`, `validate_movie_input()`, `toggle_watchlist()`.
 - `cineexcel/routes.py` chỉ làm nhiệm vụ HTTP (đọc form, flash message, redirect) nên đồ thị luồng ở đây ngắn.
 - `cineexcel/database.py` là nơi duy nhất chạm vào file Excel; các service không biết gì về openpyxl.
-- `tests/test_services.py` có sẵn 11 unit test mẫu để bạn tham khảo cách viết test và đo coverage, ví dụ bằng `coverage run -m unittest discover -s tests` (cần cài thêm gói `coverage`, không nằm trong `requirements.txt` vì app không cần nó để chạy).
+- `tests/test_services.py` có sẵn 17 unit test mẫu để bạn tham khảo cách viết test và đo coverage, ví dụ bằng `coverage run -m unittest discover -s tests` (cần cài thêm gói `coverage`, không nằm trong `requirements.txt` vì app không cần nó để chạy).
 
 ---
 
@@ -196,6 +201,8 @@ Quy ước chung: cột cờ (`is_active`, `is_featured`) lưu `1`/`0`; ngày gi
 | `is_active` | 1/0 | `1` = đang hoạt động, `0` = bị khóa (không đăng nhập được) |
 | `created_at` | ISO datetime | Thời điểm đăng ký |
 | `last_login_at` | ISO datetime | Lần đăng nhập thành công gần nhất, trống nếu chưa đăng nhập |
+| `reset_token` | chữ | Token đặt lại mật khẩu, trống khi không dùng. Dùng một lần rồi bị xoá |
+| `reset_expires_at` | ISO datetime | Hạn của token (30 phút kể từ lúc tạo) |
 
 ### Sheet `Movies` — phim
 
@@ -263,7 +270,7 @@ Các bước sau đã được chạy thật trên máy ảo Linux (Python 3.12.
 5. Đăng nhập lại đúng mật khẩu — thành công.
 6. **Tắt hẳn app, bật lại trên cùng file Excel, đăng nhập lại tài khoản vừa đăng ký — vẫn thành công** (dữ liệu bền vững trong Excel).
 7. Đăng nhập admin và mở `/admin` — thành công.
-8. Chạy unit test: `python -m unittest discover -s tests` — **11 test, tất cả PASS**.
+8. Chạy unit test: `python -m unittest discover -s tests` — **17 test, tất cả PASS**.
 9. Chạy smoke test: `python scripts/smoke_test.py` — **tất cả PASS** (script này dùng database tạm, không đụng vào `data/database.xlsx`).
 10. Chụp màn hình 7 trang (gồm bản mobile 390px) và kiểm tra không bị tràn ngang.
 
@@ -291,6 +298,7 @@ Bạn có thể tự chạy lại mục 8 và 9 bất cứ lúc nào sau khi cà
 
 - Trang chủ, danh sách phim (tìm kiếm/lọc/sắp xếp/phân trang), chi tiết phim, trang xem phim.
 - Đăng ký/đăng nhập/đăng xuất thật, lưu bền vững trong Excel, mật khẩu băm có muối.
+- Đổi mật khẩu khi đã đăng nhập; quên mật khẩu với token dùng một lần, hết hạn 30 phút.
 - Vai trò admin: thống kê, thêm/sửa/xóa phim (xóa kèm dữ liệu liên quan), xem danh sách tài khoản.
 - Đánh giá 1–5 sao (gửi lại là cập nhật), danh sách xem sau, lịch sử xem, tăng lượt xem.
 - Giao diện tối màu, animation, responsive, tiếng Việt, poster local có fallback, chạy offline.
@@ -300,7 +308,7 @@ Bạn có thể tự chạy lại mục 8 và 9 bất cứ lúc nào sau khi cà
 ### Còn thiếu / giới hạn có chủ đích
 
 - **Video là clip demo 8 giây** đóng gói sẵn, không phải phim thật. Muốn phát file video riêng cho từng phim, bạn cần thêm cột đường dẫn video vào sheet `Movies` và sửa `templates/watch.html`.
-- **Chưa có** quên mật khẩu, xác thực email, đăng nhập mạng xã hội, thanh toán/gói thuê bao.
+- **Chưa có** xác thực email, đăng nhập mạng xã hội, thanh toán/gói thuê bao. Quên mật khẩu chạy ở chế độ demo: liên kết hiện trên trang thay vì gửi email thật.
 - **Excel không hợp cho nhiều người dùng đồng thời ở quy mô lớn**: app khóa ghi trong một tiến trình, đủ cho bài tập và demo lớp học, nhưng không thay thế được database server thật. Đừng chạy nhiều tiến trình app cùng ghi vào một file Excel.
 - Admin chưa có chức năng khóa/xóa tài khoản người dùng từ giao diện (cột `is_active` đã có sẵn trong Excel, sửa tay thành `0` là khóa được).
 - `progress_seconds` trong `WatchHistory` hiện luôn là `0`, chưa ghi lại vị trí đang xem dở.

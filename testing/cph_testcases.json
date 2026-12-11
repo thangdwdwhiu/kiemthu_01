@@ -218,5 +218,49 @@
   {
     "input": "{\n  \"fn\": \"open_admin\",\n  \"args\": {\n    \"role\": \"user\"\n  }\n}",
     "output": "403"
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"Demo@123\",\n    \"new\": \"MatKhauMoi@1\",\n    \"confirm\": \"MatKhauMoi@1\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"\",\n    \"new\": \"MatKhauMoi@1\",\n    \"confirm\": \"MatKhauMoi@1\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận."
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"SaiMatKhau\",\n    \"new\": \"MatKhauMoi@1\",\n    \"confirm\": \"MatKhauMoi@1\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "Mật khẩu hiện tại không đúng."
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"Demo@123\",\n    \"new\": \"1234567\",\n    \"confirm\": \"1234567\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "Mật khẩu mới phải có ít nhất 8 ký tự."
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"Demo@123\",\n    \"new\": \"MatKhauMoi@1\",\n    \"confirm\": \"KhacMatKhau@1\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "Mật khẩu nhập lại chưa khớp với mật khẩu mới."
+  },
+  {
+    "input": "{\n  \"fn\": \"password_change\",\n  \"args\": {\n    \"current\": \"Demo@123\",\n    \"new\": \"Demo@123\",\n    \"confirm\": \"Demo@123\",\n    \"hash\": \"HASH::Demo@123\"\n  }\n}",
+    "output": "Mật khẩu mới phải khác mật khẩu hiện tại."
+  },
+  {
+    "input": "{\n  \"fn\": \"reset_token\",\n  \"args\": {\n    \"stored\": \"token-abc\",\n    \"token\": \"token-abc\",\n    \"expires\": \"2026-01-01T12:30:00\",\n    \"now\": \"2026-01-01T12:00:00\"\n  }\n}",
+    "output": "OK"
+  },
+  {
+    "input": "{\n  \"fn\": \"reset_token\",\n  \"args\": {\n    \"stored\": \"token-abc\",\n    \"token\": \"token-xyz\",\n    \"expires\": \"2026-01-01T12:30:00\",\n    \"now\": \"2026-01-01T12:00:00\"\n  }\n}",
+    "output": "INVALID"
+  },
+  {
+    "input": "{\n  \"fn\": \"reset_token\",\n  \"args\": {\n    \"stored\": \"token-abc\",\n    \"token\": \"token-abc\",\n    \"expires\": \"2026-01-01T12:30:00\",\n    \"now\": \"2026-01-01T12:30:00\"\n  }\n}",
+    "output": "INVALID"
+  },
+  {
+    "input": "{\n  \"fn\": \"reset_token\",\n  \"args\": {\n    \"stored\": \"token-abc\",\n    \"token\": \"token-abc\",\n    \"expires\": \"khong-phai-ngay\",\n    \"now\": \"2026-01-01T12:00:00\"\n  }\n}",
+    "output": "INVALID"
+  },
+  {
+    "input": "{\n  \"fn\": \"reset_token\",\n  \"args\": {\n    \"stored\": \"\",\n    \"token\": \"token-abc\",\n    \"expires\": \"2026-01-01T12:30:00\",\n    \"now\": \"2026-01-01T12:00:00\"\n  }\n}",
+    "output": "INVALID"
   }
 ]

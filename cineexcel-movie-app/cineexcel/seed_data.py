@@ -37,6 +37,14 @@ DEMO_LOCKED = {
     "role": "user",
 }
 
+# Tài khoản riêng cho test đổi mật khẩu, để không làm đổi mật khẩu demo.
+DEMO_CHANGEPW = {
+    "full_name": "Tài khoản đổi mật khẩu",
+    "email": "changepw@cineexcel.local",
+    "password": "Change@123",
+    "role": "user",
+}
+
 # title, year, duration, genre, director, cast, description, rating, views, featured
 _MOVIE_ROWS: list[tuple[Any, ...]] = [
     (
@@ -260,6 +268,8 @@ def seed_database(repo: ExcelRepository, force: bool = False) -> bool:
             "is_active": 1,
             "created_at": now,
             "last_login_at": "",
+            "reset_token": "",
+            "reset_expires_at": "",
         },
     )
     demo = repo.append_row(
@@ -272,6 +282,8 @@ def seed_database(repo: ExcelRepository, force: bool = False) -> bool:
             "is_active": 1,
             "created_at": now,
             "last_login_at": "",
+            "reset_token": "",
+            "reset_expires_at": "",
         },
     )
     repo.append_row(
@@ -284,6 +296,22 @@ def seed_database(repo: ExcelRepository, force: bool = False) -> bool:
             "is_active": 0,
             "created_at": now,
             "last_login_at": "",
+            "reset_token": "",
+            "reset_expires_at": "",
+        },
+    )
+    repo.append_row(
+        "Users",
+        {
+            "full_name": DEMO_CHANGEPW["full_name"],
+            "email": DEMO_CHANGEPW["email"],
+            "password_hash": hash_password(DEMO_CHANGEPW["password"]),
+            "role": DEMO_CHANGEPW["role"],
+            "is_active": 1,
+            "created_at": now,
+            "last_login_at": "",
+            "reset_token": "",
+            "reset_expires_at": "",
         },
     )
 

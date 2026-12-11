@@ -62,6 +62,21 @@ MODULE_FUNCTIONS: dict[str, list[str]] = {
         "routes:login_required",
         "routes:admin_required",
     ],
+    "Đổi mật khẩu": [
+        "auth_service:validate_password_change",
+        "auth_service:validate_new_password",
+        "auth_service:change_password",
+        "routes:change_password",
+    ],
+    "Quên mật khẩu": [
+        "auth_service:request_password_reset",
+        "auth_service:reset_password",
+        "auth_service:is_reset_token_valid",
+        "auth_service:find_user_by_reset_token",
+        "auth_service:create_reset_token",
+        "routes:forgot_password",
+        "routes:reset_password",
+    ],
 }
 
 # Vài test case trỏ thẳng vào một hàm cụ thể thay vì cả module.
@@ -74,6 +89,11 @@ CASE_FUNCTIONS: dict[str, str] = {
     "TC-SEC-02": "routes:_safe_next_url",
     "TC-SEC-03": "routes:login_required",
     "TC-SEC-04": "routes:admin_required",
+    "TC-PWD-07": "auth_service:change_password",
+    "TC-PWD-08": "auth_service:change_password",
+    "TC-FPW-05": "auth_service:request_password_reset",
+    "TC-FPW-06": "auth_service:reset_password",
+    "TC-FPW-07": "auth_service:reset_password",
 }
 
 

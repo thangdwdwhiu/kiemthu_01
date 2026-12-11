@@ -2,5 +2,9 @@
 *.zip
 **/.venv/
 
+# Python cache (sinh ra khi chạy script trong testing/)
+__pycache__/
+*.py[cod]
+
 # Store test case của extension CPH: sinh lại bằng testing/make_cph_problem.py
 testing/.cph/

@@ -26,6 +26,10 @@ class Config:
     )
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    # App demo chạy local, không có mail server: hiện liên kết đặt lại mật khẩu
+    # ngay trên trang để thầy/cô xem luồng hoạt động. Đặt biến môi trường
+    # CINEEXCEL_SHOW_RESET_LINK=0 khi muốn ẩn (giống production).
+    SHOW_RESET_LINK = os.environ.get("CINEEXCEL_SHOW_RESET_LINK", "1") != "0"
     # Keep the session for one day when "remember me" is not used. Flask uses
     # a browser-session cookie by default; this value documents the intent for
     # permanent sessions if that feature is added later.

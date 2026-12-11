@@ -234,9 +234,89 @@ def logout() -> Any:
     return redirect(url_for("main.index"))
 
 
+@main_blueprint.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password() -> Any:
+    """Bước 1 của quên mật khẩu: nhận email, tạo token đặt lại."""
+    if getattr(g, "current_user", None) is not None:
+        return redirect(url_for("main.index"))
+
+    errors: list[str] = []
+    email = ""
+    sent = False
+    reset_link: str | None = None
+
+    if request.method == "POST":
+        check_csrf()
+        email = request.form.get("email", "").strip()
+        user, token, errors = auth_service.request_password_reset(get_repo(), email)
+        if not errors:
+            sent = True
+            if token and current_app.config.get("SHOW_RESET_LINK", True):
+                reset_link = url_for("main.reset_password", token=token)
+
+    return render_template(
+        "forgot_password.html",
+        errors=errors,
+        email=email,
+        sent=sent,
+        reset_link=reset_link,
+    )
+
+
+@main_blueprint.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token: str) -> Any:
+    """Bước 2: đổi mật khẩu bằng token một lần."""
+    if getattr(g, "current_user", None) is not None:
+        return redirect(url_for("main.index"))
+
+    repo = get_repo()
+    user = auth_service.find_user_by_reset_token(repo, token)
+    valid = auth_service.is_reset_token_valid(user, token)
+    errors: list[str] = []
+    if not valid:
+        errors.append("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.")
+
+    if request.method == "POST":
+        check_csrf()
+        ok, errors = auth_service.reset_password(
+            repo,
+            token,
+            request.form.get("password", ""),
+            request.form.get("confirm_password", ""),
+        )
+        if ok:
+            flash(
+                "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.",
+                "success",
+            )
+            return redirect(url_for("main.login"))
+
+    return render_template(
+        "reset_password.html", token=token, errors=errors, valid=valid
+    )
+
+
 # ----------------------------------------------------------------------
 # Logged-in user actions
 # ----------------------------------------------------------------------
+@main_blueprint.route("/profile/password", methods=["POST"])
+@login_required
+def change_password() -> Any:
+    """Đổi mật khẩu khi đang đăng nhập."""
+    check_csrf()
+    ok, errors = auth_service.change_password(
+        get_repo(),
+        int(g.current_user["id"]),
+        request.form.get("current_password", ""),
+        request.form.get("new_password", ""),
+        request.form.get("confirm_password", ""),
+    )
+    if ok:
+        flash("Đã đổi mật khẩu thành công.", "success")
+    else:
+        for error in errors:
+            flash(error, "danger")
+    return redirect(url_for("main.profile"))
 @main_blueprint.route("/profile")
 @login_required
 def profile() -> str:

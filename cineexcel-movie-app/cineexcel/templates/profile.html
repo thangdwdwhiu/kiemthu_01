@@ -49,6 +49,32 @@
 
 <section class="container section">
   <div class="panel reveal">
+    <h2>Đổi mật khẩu</h2>
+    <p class="muted">Mật khẩu mới cần ít nhất 8 ký tự và phải khác mật khẩu hiện tại.</p>
+    <form method="post" action="{{ url_for('main.change_password') }}" class="form-stack" novalidate style="margin-top:14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="field">
+        <span>Mật khẩu hiện tại</span>
+        <span class="password-wrap">
+          <input type="password" name="current_password" autocomplete="current-password" required placeholder="Nhập mật khẩu đang dùng" data-password-input>
+          <button class="password-toggle" type="button" data-password-toggle aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </span>
+      </label>
+      <label class="field">
+        <span>Mật khẩu mới</span>
+        <input type="password" name="new_password" autocomplete="new-password" required placeholder="Ít nhất 8 ký tự">
+      </label>
+      <label class="field">
+        <span>Nhập lại mật khẩu mới</span>
+        <input type="password" name="confirm_password" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới">
+      </label>
+      <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+    </form>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="panel reveal">
     <h2>Đánh giá của bạn</h2>
     {% if library.reviews %}
       <div class="review-list">

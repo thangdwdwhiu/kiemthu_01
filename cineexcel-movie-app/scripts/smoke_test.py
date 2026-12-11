@@ -96,6 +96,93 @@ def main() -> None:
             "Tài khoản còn tồn tại sau khi khởi động lại app",
         )
 
+        # Quên mật khẩu -> đặt lại -> đổi mật khẩu khi đã đăng nhập.
+        page = client.get("/forgot-password").get_data(as_text=True)
+        response = client.post(
+            "/forgot-password",
+            data={"csrf_token": csrf_from(page), "email": "khong-ton-tai@example.com"},
+        )
+        body = response.get_data(as_text=True)
+        check(
+            "Nếu email này đã đăng ký" in body and "/reset-password/" not in body,
+            "Email không tồn tại không bị lộ",
+        )
+
+        page = client.get("/forgot-password").get_data(as_text=True)
+        response = client.post(
+            "/forgot-password",
+            data={"csrf_token": csrf_from(page), "email": "kiemthu@example.com"},
+        )
+        body = response.get_data(as_text=True)
+        match = re.search(r'href="(/reset-password/[^"]+)"', body)
+        check(bool(match), "Email tồn tại nhận được liên kết đặt lại")
+        reset_link = match.group(1)
+
+        page = client.get(reset_link).get_data(as_text=True)
+        response = client.post(
+            reset_link,
+            data={
+                "csrf_token": csrf_from(page),
+                "password": "MoiMatKhau@1",
+                "confirm_password": "MoiMatKhau@1",
+            },
+            follow_redirects=True,
+        )
+        check(
+            "Đặt lại mật khẩu thành công" in response.get_data(as_text=True),
+            "Đặt lại mật khẩu bằng token",
+        )
+        check(
+            client.get(reset_link).status_code == 200
+            and "không hợp lệ hoặc đã hết hạn"
+            in client.get(reset_link).get_data(as_text=True),
+            "Token chỉ dùng được một lần",
+        )
+
+        page = client.get("/login").get_data(as_text=True)
+        response = client.post(
+            "/login",
+            data={
+                "csrf_token": csrf_from(page),
+                "email": "kiemthu@example.com",
+                "password": "MoiMatKhau@1",
+            },
+            follow_redirects=True,
+        )
+        check("Xin chào" in response.get_data(as_text=True), "Đăng nhập bằng mật khẩu mới")
+
+        page = client.get("/profile").get_data(as_text=True)
+        response = client.post(
+            "/profile/password",
+            data={
+                "csrf_token": csrf_from(page),
+                "current_password": "sai-mat-khau",
+                "new_password": "KhacMatKhau@1",
+                "confirm_password": "KhacMatKhau@1",
+            },
+            follow_redirects=True,
+        )
+        check(
+            "Mật khẩu hiện tại không đúng." in response.get_data(as_text=True),
+            "Đổi mật khẩu với mật khẩu hiện tại sai báo lỗi",
+        )
+
+        page = response.get_data(as_text=True)
+        response = client.post(
+            "/profile/password",
+            data={
+                "csrf_token": csrf_from(page),
+                "current_password": "MoiMatKhau@1",
+                "new_password": "KiemThu@123",
+                "confirm_password": "KiemThu@123",
+            },
+            follow_redirects=True,
+        )
+        check(
+            "Đã đổi mật khẩu thành công." in response.get_data(as_text=True),
+            "Đổi mật khẩu khi đã đăng nhập",
+        )
+
         # Admin demo account can open the dashboard.
         admin_client = restarted_app.test_client()
         page = admin_client.get("/login").get_data(as_text=True)

@@ -36,6 +36,8 @@ SCHEMAS: dict[str, list[str]] = {
         "is_active",
         "created_at",
         "last_login_at",
+        "reset_token",
+        "reset_expires_at",
     ],
     "Movies": [
         "id",

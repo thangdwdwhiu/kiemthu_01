@@ -10,7 +10,7 @@ cd kiemthu_01
 python setup.py
 ```
 
-`setup.py` chạy được ở **mọi shell** (PowerShell, cmd, Git Bash, macOS, Linux) vì nó không phụ thuộc shell. Nó làm 4 việc: tạo `.venv` + cài dependency, nạp 55 test vào store CPH, chạy thử bộ test, kiểm tra app trả 200.
+`setup.py` chạy được ở **mọi shell** (PowerShell, cmd, Git Bash, macOS, Linux) vì nó không phụ thuộc shell. Nó làm 4 việc: tạo `.venv` + cài dependency, nạp test vào store CPH, chạy thử bộ test, kiểm tra app trả 200.
 
 Nếu muốn dùng wrapper theo shell:
 
@@ -26,9 +26,9 @@ Sau đó:
 
 - **Chạy app:** `cineexcel-movie-app\run.bat` (Windows) hoặc `./cineexcel-movie-app/run.sh` (macOS/Linux) → mở http://127.0.0.1:5000
 - **Tool demo:** `testing\run_demo.bat`
-- **CPH:** mở `testing\whitebox_lab.py` → bấm **Run All** → panel hiện 55 test
+- **CPH:** mở `testing\whitebox_lab.py` → bấm **Run All** → panel hiện 66 test
 
-> Nếu panel CPH hiện "TC 1" rỗng thay vì 55 test: `Ctrl+Shift+P` → **Developer: Reload Window**.
+> Nếu panel CPH hiện "TC 1" rỗng thay vì 66 test: `Ctrl+Shift+P` → **Developer: Reload Window**.
 > Nếu vẫn vậy: bấm nút **Import** (icon cloud-upload) ở footer panel CPH → chọn `testing\cph_testcases.json`.
 
 ## Cấu trúc
@@ -46,7 +46,7 @@ Nháy đúp `testing\run_demo.bat` → chọn test case ở cột trái → bấ
 
 Tool tự khởi động app ở cổng 5055 với bản sao database tạm, nên không làm bẩn `data/database.xlsx`.
 
-- File test case: `testing/test-cases-cineexcel.xlsx` (6 module, 55 case)
+- File test case: `testing/test-cases-cineexcel.xlsx` (8 module, 72 case)
 - Engine dòng lệnh: `python testing/test_case_runner.py --all`
 - CPH (test mức hàm, không cần server): `testing/whitebox_lab.py` + `testing/cph_testcases.json`
 - Chi tiết: `testing/README.md`

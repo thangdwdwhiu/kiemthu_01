@@ -312,11 +312,19 @@ def run_case(
     started = time.perf_counter()
 
     try:
-        if case.session in {"user", "admin"}:
-            email_key = "admin_email" if case.session == "admin" else "user_email"
-            pass_key = "admin_password" if case.session == "admin" else "user_password"
-            email = config.get(email_key, "admin@cineexcel.local" if case.session == "admin" else "demo@cineexcel.local")
-            password = config.get(pass_key, "Admin@123" if case.session == "admin" else "Demo@123")
+        if case.session and case.session != "none":
+            defaults = {
+                "user": ("demo@cineexcel.local", "Demo@123"),
+                "admin": ("admin@cineexcel.local", "Admin@123"),
+            }
+            default_email, default_password = defaults.get(case.session, ("", ""))
+            email = config.get(f"{case.session}_email", default_email)
+            password = config.get(f"{case.session}_password", default_password)
+            if not email or not password:
+                result.status = "ERROR"
+                result.message = f"Thiếu cấu hình tài khoản cho session '{case.session}'."
+                result.elapsed = time.perf_counter() - started
+                return result
             status, _, page = session.request("GET", "/login")
             token = extract_csrf(page)
             status, _, page = session.request(

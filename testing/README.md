@@ -12,13 +12,13 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 
 | File | Vai trò |
 |---|---|
-| `test-cases-cineexcel.xlsx` | 55 test case, chia 6 module, có sheet `Doc`, `TestCases`, `ThongKe`, `CauHinh` |
+| `test-cases-cineexcel.xlsx` | 72 test case, chia 8 module, có sheet `Doc`, `TestCases`, `ThongKe`, `CauHinh` |
 | `test_case_demo.py` | Giao diện Tkinter: cây test case theo module, chọn → Chạy → PASS/FAIL |
 | `test_case_runner.py` | Engine đọc Excel và gọi HTTP; chạy được cả dòng lệnh |
 | `code_index.py` | Quét source app bằng `ast`, ánh xạ module test → hàm, tính V(G) ước tính |
-| `whitebox_lab.py` | Bản thu gọn tầng nghiệp vụ + **toàn bộ 55 test case** để chạy bằng CPH, không cần server |
-| `make_cph_problem.py` | Ghi 55 test vào store `.cph/*.prob` để CPH tự nạp, không cần Import |
-| `cph_testcases.json` | File 55 test dạng `{input, output}` (dự phòng cho bản CPH có nút Import) |
+| `whitebox_lab.py` | Bản thu gọn tầng nghiệp vụ + **66 test case** để chạy bằng CPH, không cần server |
+| `make_cph_problem.py` | Ghi 66 test vào store `.cph/*.prob` để CPH tự nạp, không cần Import |
+| `cph_testcases.json` | File 66 test dạng `{input, output}` (dự phòng cho bản CPH có nút Import) |
 | `build_test_cases.py` | Sinh lại file Excel từ code (khi cần sửa hàng loạt) |
 | `run_demo.bat` | Mở tool demo |
 
@@ -38,7 +38,7 @@ Script ghi file `.cph/.whitebox_lab.py_<md5>.prob` — đúng định dạng CPH
 
 1. Mở `whitebox_lab.py` trong VS Code.
 2. Bấm nút **Run All** của CPH (hoặc nút play trên thanh trạng thái).
-3. Panel hiện **55 test**, bấm từng test để chạy: **AC** = đúng, **WA** = sai.
+3. Panel hiện **66 test**, bấm từng test để chạy: **AC** = đúng, **WA** = sai.
 
 > Nếu panel vẫn trống: `Ctrl+Shift+P` → **Developer: Reload Window** rồi thử lại.
 > Một số bản CPH có nút **Import Testcases** thì có thể import `cph_testcases.json` thay cho bước 1.
@@ -52,7 +52,7 @@ Muốn xem trước input/output của một test (để dán tay vào CPH):
 Các lệnh khác:
 
 ```powershell
-python whitebox_lab.py --list          # danh sách 55 test
+python whitebox_lab.py --list          # danh sách 66 test
 python whitebox_lab.py --all           # chạy hết, in PASS/FAIL
 python whitebox_lab.py --export-json   # sinh lại cph_testcases.json sau khi sửa test
 ```
@@ -143,7 +143,7 @@ Thêm test case mới: thêm một dòng trong sheet `TestCases`, giữ đúng t
 
 ## Kịch bản demo 6 phút trước lớp
 
-1. **(1 phút)** Mở tool → chỉ cây test case 6 module, nói: *"55 test case này được thiết kế bám từng nhánh trong `auth_service.py`, `movie_service.py`, `library_service.py`, không phải bấm ngẫu nhiên."*
+1. **(1 phút)** Mở tool → chỉ cây test case 6 module, nói: *"72 test case này được thiết kế bám từng nhánh trong `auth_service.py`, `movie_service.py`, `library_service.py`, không phải bấm ngẫu nhiên."*
 2. **(1 phút)** Chọn `TC-REG-06` (họ tên 81 ký tự) → mở tab **Code liên quan**, chỉ hàm `validate_registration()` dòng 38–71, `V(G) ≈ 8`: *"hàm này có 8 điểm quyết định nên cần tối thiểu 8 đường cơ sở; test này phủ nhánh `elif len(clean_name) > 80`."*
 3. **(1 phút)** Bấm **Chạy** → PASS, khung phải hiện HTTP 200 và câu báo lỗi app thật trả về.
 4. **(1 phút)** Chọn `TC-LOG-08` (tài khoản bị khóa) → chạy → PASS. Nhấn mạnh: test này chứng minh nhánh `is_active != 1` có được xử lý.

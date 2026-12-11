@@ -9,6 +9,7 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -148,7 +149,8 @@ class LibraryAndSeedTest(unittest.TestCase):
     def test_seed_is_idempotent_without_force(self) -> None:
         self.assertFalse(seed_database(self.repo))
         self.assertEqual(len(self.repo.read_table("Movies")), 12)
-        self.assertEqual(len(self.repo.read_table("Users")), 2)
+        # admin + demo + tài khoản bị khóa + tài khoản test đổi mật khẩu
+        self.assertEqual(len(self.repo.read_table("Users")), 4)
 
     def test_review_update_watchlist_and_watch_history(self) -> None:
         demo = self.repo.find_one("Users", "email", "demo@cineexcel.local")
@@ -180,6 +182,144 @@ class LibraryAndSeedTest(unittest.TestCase):
             any(row["movie_id"] == 3 for row in self.repo.read_table("Reviews"))
         )
         self.assertFalse(movie_service.delete_movie(self.repo, 9999))
+
+
+class PasswordChangeAndResetTest(unittest.TestCase):
+    """Đổi mật khẩu (đã đăng nhập) và quên/đặt lại mật khẩu (chưa đăng nhập)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = ExcelRepository(Path(self.tmp.name) / "test.xlsx")
+        seed_database(self.repo)
+        self.user = self.repo.find_one("Users", "email", "demo@cineexcel.local")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_validate_password_change_branches(self) -> None:
+        password_hash = str(self.user["password_hash"])
+
+        self.assertEqual(
+            auth_service.validate_password_change("", "x", "x", password_hash),
+            ["Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận."],
+        )
+
+        errors = auth_service.validate_password_change(
+            "SaiMatKhau", "MatKhauMoi@1", "MatKhauMoi@1", password_hash
+        )
+        self.assertIn("Mật khẩu hiện tại không đúng.", errors)
+
+        errors = auth_service.validate_password_change(
+            "Demo@123", "123", "123", password_hash
+        )
+        self.assertIn("Mật khẩu mới phải có ít nhất 8 ký tự.", errors)
+
+        errors = auth_service.validate_password_change(
+            "Demo@123", "MatKhauMoi@1", "Khac@123", password_hash
+        )
+        self.assertIn("Mật khẩu nhập lại chưa khớp với mật khẩu mới.", errors)
+
+        errors = auth_service.validate_password_change(
+            "Demo@123", "Demo@123", "Demo@123", password_hash
+        )
+        self.assertIn("Mật khẩu mới phải khác mật khẩu hiện tại.", errors)
+
+        self.assertEqual(
+            auth_service.validate_password_change(
+                "Demo@123", "MatKhauMoi@1", "MatKhauMoi@1", password_hash
+            ),
+            [],
+        )
+
+    def test_change_password_updates_hash(self) -> None:
+        ok, errors = auth_service.change_password(
+            self.repo, self.user["id"], "Demo@123", "MatKhauMoi@1", "MatKhauMoi@1"
+        )
+        self.assertEqual((ok, errors), (True, []))
+
+        _, new_error = auth_service.authenticate_user(
+            self.repo, "demo@cineexcel.local", "MatKhauMoi@1"
+        )
+        self.assertIsNone(new_error)
+
+        _, old_error = auth_service.authenticate_user(
+            self.repo, "demo@cineexcel.local", "Demo@123"
+        )
+        self.assertIsNotNone(old_error)
+
+        ok, errors = auth_service.change_password(self.repo, 9999, "a", "b", "b")
+        self.assertFalse(ok)
+
+    def test_reset_token_expiry_boundary(self) -> None:
+        now = datetime(2026, 1, 1, 12, 0, 0)
+        token, expires = auth_service.create_reset_token(now=now)
+        user = {"reset_token": token, "reset_expires_at": expires}
+
+        self.assertTrue(auth_service.is_reset_token_valid(user, token, now=now))
+        self.assertFalse(auth_service.is_reset_token_valid(user, "token-sai", now=now))
+        self.assertFalse(
+            auth_service.is_reset_token_valid(
+                user, token, now=datetime(2026, 1, 1, 12, 30, 0)
+            ),
+            "Đúng thời điểm hết hạn phải bị coi là không hợp lệ",
+        )
+        self.assertFalse(
+            auth_service.is_reset_token_valid(
+                {"reset_token": token, "reset_expires_at": "khong-phai-ngay"}, token, now
+            )
+        )
+        self.assertFalse(auth_service.is_reset_token_valid(None, token, now))
+        self.assertFalse(auth_service.is_reset_token_valid(user, "", now))
+
+    def test_forgot_and_reset_flow(self) -> None:
+        user, token, errors = auth_service.request_password_reset(
+            self.repo, "  DEMO@CineExcel.Local "
+        )
+        self.assertEqual(errors, [])
+        self.assertIsNotNone(user)
+        self.assertIsNotNone(token)
+
+        ok, errors = auth_service.reset_password(
+            self.repo, token, "MatKhauMoi@1", "MatKhauMoi@1"
+        )
+        self.assertEqual((ok, errors), (True, []))
+        _, error = auth_service.authenticate_user(
+            self.repo, "demo@cineexcel.local", "MatKhauMoi@1"
+        )
+        self.assertIsNone(error)
+
+        # Token là dùng một lần.
+        ok, errors = auth_service.reset_password(
+            self.repo, token, "KhacMatKhau@1", "KhacMatKhau@1"
+        )
+        self.assertFalse(ok)
+        self.assertIn("không hợp lệ hoặc đã hết hạn", errors[0])
+
+    def test_forgot_password_validation_and_hidden_email(self) -> None:
+        _, _, errors = auth_service.request_password_reset(self.repo, "")
+        self.assertEqual(errors, ["Vui lòng nhập email."])
+
+        _, _, errors = auth_service.request_password_reset(self.repo, "abc")
+        self.assertIn("chưa đúng định dạng", errors[0])
+
+        user, token, errors = auth_service.request_password_reset(
+            self.repo, "khong-ton-tai@cineexcel.local"
+        )
+        self.assertEqual((user, token, errors), (None, None, []))
+
+    def test_reset_password_validates_new_password(self) -> None:
+        _, token, _ = auth_service.request_password_reset(
+            self.repo, "demo@cineexcel.local"
+        )
+        ok, errors = auth_service.reset_password(self.repo, token, "123", "123")
+        self.assertFalse(ok)
+        self.assertIn("ít nhất 8 ký tự", errors[0])
+
+        ok, errors = auth_service.reset_password(
+            self.repo, token, "MatKhauMoi@1", "KhacMatKhau@1"
+        )
+        self.assertFalse(ok)
+        self.assertIn("chưa khớp", errors[0])
 
 
 if __name__ == "__main__":

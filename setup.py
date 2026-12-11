@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Cai dat du an CineExcel tren moi may (Windows / macOS / Linux).
 
 Chay tu thu muc goc cua repo, bang BAT KY shell nao:
@@ -15,7 +15,7 @@ Script nay khong phu thuoc PowerShell hay bash, nen chay duoc tu:
 
 No lam 4 viec:
     1. Tao .venv va cai requirements.txt
-    2. Nap 55 test case vao store cua extension CPH
+    2. Nap 66 test case vao store cua extension CPH
     3. Chay thu bo test white-box (khong can server)
     4. Kiem tra app khoi dong va tra 200 o cac trang chinh
 
@@ -95,7 +95,7 @@ def main() -> int:
     print("  Da cai Flask + openpyxl")
 
     # ------------------------------------------------------------------
-    step("2/4. Nap 55 test case vao store cua CPH")
+    step("2/4. Nap 66 test case vao store cua CPH")
     if run([VENV_PY, str(TESTING / "make_cph_problem.py")]) != 0:
         fail("Nap test case vao CPH that bai.")
 

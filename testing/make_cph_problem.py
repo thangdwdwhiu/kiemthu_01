@@ -1,4 +1,4 @@
-"""Ghi 55 test case vào store của extension CPH (VS Code).
+"""Ghi 66 test case vào store của extension CPH (VS Code).
 
 VÌ SAO CẦN FILE NÀY
 -------------------
@@ -12,7 +12,7 @@ Nội dung là JSON:
      "interactive", "memoryLimit", "timeLimit", "srcPath", "group", "local"}
 
 Script này tạo đúng file đó cho `whitebox_lab.py`, nên mở file bằng CPH là
-thấy sẵn 55 test, không phải import tay.
+thấy sẵn 66 test, không phải import tay.
 
 CÁCH DÙNG
 
@@ -20,7 +20,7 @@ CÁCH DÙNG
 
 Sau đó trong VS Code:
     1. Mở testing/whitebox_lab.py
-    2. Bấm nút chạy test của CPH (Run All) — panel sẽ hiện 55 test.
+    2. Bấm nút chạy test của CPH (Run All) — panel sẽ hiện 66 test.
     3. Nếu panel vẫn trống: Ctrl+Shift+P -> "Developer: Reload Window".
 
 Lưu ý: tên file .prob phụ thuộc đường dẫn tuyệt đối của project, nên chuyển
