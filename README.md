@@ -2,20 +2,30 @@
 
 Bài tập môn Kiểm thử phần mềm: web app xem phim (Flask + Excel) và phần kiểm thử hộp trắng trên chính app đó.
 
-## Cài trên máy mới (3 bước)
+## Cài trên máy mới
 
-```powershell
+```bash
 git clone https://github.com/thangdwdwhiu/kiemthu_01.git
 cd kiemthu_01
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
+python setup.py
 ```
 
-`setup.ps1` làm 3 việc: tạo `.venv` + cài dependency, nạp 55 test case vào store của CPH, rồi chạy thử bộ test.
+`setup.py` chạy được ở **mọi shell** (PowerShell, cmd, Git Bash, macOS, Linux) vì nó không phụ thuộc shell. Nó làm 4 việc: tạo `.venv` + cài dependency, nạp 55 test vào store CPH, chạy thử bộ test, kiểm tra app trả 200.
+
+Nếu muốn dùng wrapper theo shell:
+
+| Shell đang dùng | Lệnh |
+|---|---|
+| PowerShell | `powershell -ExecutionPolicy Bypass -File .\setup.ps1` |
+| Git Bash / macOS / Linux | `./setup.sh` |
+| cmd | `py setup.py` |
+
+> ⚠️ **Đừng chạy `./setup.ps1` trong Git Bash.** Bash sẽ hiểu file `.ps1` là shell script và báo lỗi kiểu `Set-Location: command not found`, `:=: command not found`. Gặp lỗi đó nghĩa là bạn đang ở sai shell — dùng `./setup.sh` hoặc `python setup.py`.
 
 Sau đó:
 
-- **Chạy app:** nháy đúp `cineexcel-movie-app\run.bat` → mở http://127.0.0.1:5000
-- **Tool demo:** nháy đúp `testing\run_demo.bat`
+- **Chạy app:** `cineexcel-movie-app\run.bat` (Windows) hoặc `./cineexcel-movie-app/run.sh` (macOS/Linux) → mở http://127.0.0.1:5000
+- **Tool demo:** `testing\run_demo.bat`
 - **CPH:** mở `testing\whitebox_lab.py` → bấm **Run All** → panel hiện 55 test
 
 > Nếu panel CPH hiện "TC 1" rỗng thay vì 55 test: `Ctrl+Shift+P` → **Developer: Reload Window**.
