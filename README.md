@@ -59,7 +59,8 @@ Nháy đúp `testing\blackbox\run_blackbox.bat`.
 
 Tool nhúng Chromium (Qt WebEngine) vào cửa sổ của mình để hiển thị web app; đọc file `testing/blackbox/test-cases-blackbox.xlsx` rồi **tự gõ dữ liệu, chọn option, bấm nút trên giao diện** (người dùng nhìn thấy từng thao tác), so khớp với cột `output` và ghi `PASS`/`FAIL` vào cột `trạng thái`.
 
-- File Excel: cột `Mã | Module | Mô tả | input | output | trạng thái`; `input`/`output` là JSON mô tả thao tác và điều kiện mong đợi; `trạng thái` ban đầu để trống.
+- File Excel: cột `Mã | Module | Mô tả | input | output | trạng thái`; `input`/`output` là JSON mô tả thao tác và điều kiện mong đợi; `trạng thái` ban đầu để trống. Ba cột `Mã`, `Module`, `Mô tả` được **ẩn sẵn trong Excel** (tool vẫn đọc bình thường).
+- **Mỗi lần chạy tool xoá kết quả cũ và ghi đè PASS/FAIL mới** vào cột `trạng thái`; có thể để Excel mở để xem cập nhật trực tiếp (tool ghi qua Excel COM khi file bị khoá).
 - 22 test case: Đăng ký (6), Đăng nhập (5), Quên mật khẩu (4), Tìm kiếm phim (4), Đổi mật khẩu (3).
 - Mỗi test case chạy trên bản sao database tạm (cổng 5056), được đặt lại trước mỗi case — không làm bẩn `data/database.xlsx`.
 - Chi tiết định dạng JSON và cách thêm case: `testing/blackbox/README.md`

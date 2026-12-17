@@ -36,6 +36,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -66,7 +67,13 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from blackbox_engine import BlackboxCase, evaluate, load_cases, update_status  # noqa: E402
+from blackbox_engine import (  # noqa: E402
+    BlackboxCase,
+    clear_statuses,
+    evaluate,
+    load_cases,
+    update_status,
+)
 
 REPO_ROOT = HERE.parent.parent
 APP_DIR = REPO_ROOT / "cineexcel-movie-app"
@@ -108,6 +115,24 @@ def check_health(base_url: str = BASE_URL, timeout: float = 0.7) -> bool:
         with urllib.request.urlopen(base_url + "/health", timeout=timeout) as response:
             body = response.read().decode("utf-8", "replace")
             return response.status == 200 and '"ok"' in body
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _port_listening(port: int, timeout: float = 0.3) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(timeout)
+        return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
+def server_ready(port: int) -> bool:
+    """Cổng có phải app CineExcel đang phản hồi đầy đủ (health + trang chủ)."""
+    base = f"http://127.0.0.1:{port}"
+    if not check_health(base, timeout=0.7):
+        return False
+    try:
+        with urllib.request.urlopen(base + "/", timeout=2.0) as response:
+            return response.status == 200
     except Exception:  # noqa: BLE001
         return False
 
@@ -325,9 +350,28 @@ class BlackboxWindow(QMainWindow):
     # Khởi động app tạm
     # ------------------------------------------------------------------
     def _prepare_app(self) -> None:
-        if check_health(self.base_url):
-            self._set_app_status(f"● App đang chạy · {self.base_url}", GREEN)
+        # Chọn cổng: nếu có app CineExcel đang trả 200 đầy đủ ở 5056..5067 thì
+        # dùng lại; nếu không thì lấy cổng trống đầu tiên và tự khởi động app.
+        port = None
+        for candidate in range(PORT, PORT + 12):
+            if server_ready(candidate):
+                self.base_url = f"http://127.0.0.1:{candidate}"
+                self._set_app_status(f"● App đang chạy · {self.base_url}", GREEN)
+                self._log(f"Đã có app chạy sẵn ở {self.base_url}", "#93c5fd")
+                return
+            if not _port_listening(candidate):
+                port = candidate
+                break
+
+        if port is None:
+            self._set_app_status("● hết cổng trống 5056–5067", RED)
+            self._log(
+                "Các cổng 5056–5067 đều bận. Hãy đóng bớt tiến trình python cũ rồi mở lại tool.",
+                RED,
+            )
             return
+
+        self.base_url = f"http://127.0.0.1:{port}"
         if not DB_SOURCE.exists():
             self._set_app_status("● không thấy database", RED)
             self._log(f"Không thấy database gốc: {DB_SOURCE}", RED)
@@ -343,7 +387,7 @@ class BlackboxWindow(QMainWindow):
                 python_exe = Path(sys.executable)
 
             env = os.environ.copy()
-            env["PORT"] = str(PORT)
+            env["PORT"] = str(port)
             env["CINEEXCEL_DATABASE"] = str(self.temp_db)
             env["PYTHONIOENCODING"] = "utf-8"
             flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -375,6 +419,27 @@ class BlackboxWindow(QMainWindow):
         except Exception as exc:  # noqa: BLE001
             self._set_app_status("● khởi động app thất bại", RED)
             self._log(f"Lỗi khởi động app: {exc}", RED)
+
+    def _terminate_app(self) -> None:
+        """Tắt cả cây tiến trình app (venv python.exe sinh thêm tiến trình con)."""
+        proc = self.app_process
+        self.app_process = None
+        if proc is None or proc.poll() is not None:
+            return
+        if os.name == "nt":
+            try:
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                    capture_output=True,
+                    timeout=10,
+                )
+            except Exception:  # noqa: BLE001
+                pass
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:  # noqa: BLE001
+                pass
 
     def _reset_database(self) -> None:
         if self.temp_db and DB_SOURCE.exists():
@@ -616,7 +681,11 @@ class BlackboxWindow(QMainWindow):
         try:
             update_status(self.excel_path, case.sheet_name, case.row, case.status_col, status)
         except PermissionError:
-            self._log("Không ghi được file Excel: file đang mở trong Excel? Hãy đóng rồi chạy lại.", AMBER)
+            self._log(
+                "Không ghi được vào file Excel: file bị khoá và không điều khiển được Excel đang mở. "
+                "Hãy đóng Excel rồi chạy lại.",
+                AMBER,
+            )
         except Exception as exc:  # noqa: BLE001
             self._log(f"Không ghi được trạng thái vào Excel: {exc}", AMBER)
 
@@ -660,6 +729,10 @@ class BlackboxWindow(QMainWindow):
         self.btn_run.setEnabled(False)
         self.btn_run_all.setEnabled(False)
         self.btn_stop.setEnabled(True)
+
+        # Mỗi lần chạy: xoá kết quả cũ (trong Excel + trên bảng) rồi mới ghi kết quả mới.
+        self._clear_statuses(cases)
+
         try:
             for case in cases:
                 if self.abort_requested:
@@ -693,16 +766,36 @@ class BlackboxWindow(QMainWindow):
             item.setText(status)
             self._paint_row(index, status)
 
+    def _clear_statuses(self, cases: list[BlackboxCase]) -> None:
+        """Xoá trạng thái cũ trước khi chạy để lần chạy mới ghi đè hoàn toàn."""
+        for case in cases:
+            case.status = ""
+            index = self.cases.index(case)
+            self._set_row_status(index, "")
+        self._update_stats()
+
+        groups: dict[tuple[str, int], list[int]] = {}
+        for case in cases:
+            groups.setdefault((case.sheet_name, case.status_col), []).append(case.row)
+        try:
+            for (sheet_name, col), rows in groups.items():
+                clear_statuses(self.excel_path, sheet_name, rows, col)
+        except PermissionError:
+            self._log(
+                "Không xoá được trạng thái cũ trong Excel: file bị khoá và không điều khiển được "
+                "Excel đang mở. Hãy đóng Excel rồi chạy lại.",
+                AMBER,
+            )
+        except Exception as exc:  # noqa: BLE001
+            self._log(f"Không xoá được trạng thái cũ trong Excel: {exc}", AMBER)
+
     # ------------------------------------------------------------------
     def closeEvent(self, event) -> None:  # noqa: N802
-        if self.app_process is not None and self.app_process.poll() is None:
-            try:
-                self.app_process.terminate()
-            except Exception:  # noqa: BLE001
-                pass
+        self._terminate_app()
         if self.temp_dir:
             time.sleep(0.2)
             shutil.rmtree(self.temp_dir, ignore_errors=True)
+            self.temp_dir = None
         super().closeEvent(event)
 
 

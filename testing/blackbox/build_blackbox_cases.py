@@ -270,7 +270,10 @@ def build() -> None:
                                "click: bấm nút | goto: chuyển trang | sleep: chờ (ms)."),
         ("Cột output", "JSON điều kiện mong đợi: url_contains, url_not_contains, text (phải có đủ các chuỗi), "
                        "text_any (có một chuỗi là đủ), not_text (không được có)."),
-        ("Cột trạng thái", "Ban đầu để trống. Tool ghi PASS hoặc FAIL sau khi chạy xong từng test case."),
+        ("Cột trạng thái", "Ban đầu để trống. Mỗi lần chạy, tool XOÁ kết quả cũ rồi ghi đè PASS/FAIL mới "
+                           "vào cột này ngay trong file Excel (tô xanh/đỏ)."),
+        ("Cột ẩn", "Ba cột Mã, Module, Mô tả được ẩn sẵn trong Excel cho gọn (bôi đen cột lân cận → Unhide để xem). "
+                   "Tool vẫn đọc bình thường các cột ẩn này."),
         ("Tài khoản demo", "admin@cineexcel.local / Admin@123; demo@cineexcel.local / Demo@123; "
                            "locked@cineexcel.local / Locked@123 (bị khóa)."),
         ("Ghi chú", "Mỗi test case được chạy trên bản sao database tạm và được đặt lại trước mỗi case, "
@@ -305,6 +308,12 @@ def build() -> None:
         ws.row_dimensions[row_index].height = 92
 
     ws.auto_filter.ref = f"A1:F{len(CASES) + 1}"
+
+    # Ẩn 3 cột mô tả (Mã, Module, Mô tả) — Excel chỉ hiện input | output | trạng thái.
+    # Tool vẫn đọc bình thường các cột ẩn này.
+    for column_letter in ("A", "B", "C"):
+        ws.column_dimensions[column_letter].hidden = True
+
     wb.save(OUTPUT)
     print(f"Đã tạo {OUTPUT} với {len(CASES)} test case hộp đen.")
     for module in dict.fromkeys(case["Module"] for case in CASES):

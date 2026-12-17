@@ -42,6 +42,10 @@ Sheet `TestCases` (dòng 1 là tiêu đề):
 | `output` | **JSON điều kiện mong đợi** — tool so khớp để chấm PASS/FAIL |
 | `trạng thái` | Ban đầu để trống; tool ghi `PASS` hoặc `FAIL` |
 
+> **Ba cột `Mã`, `Module`, `Mô tả` được ẩn sẵn trong Excel** để sheet gọn, chỉ hiện `input | output | trạng thái`. Tool vẫn đọc bình thường các cột ẩn. Muốn xem: bôi đen cột D → chuột phải → **Unhide** (hoặc định dạng cột A–C về Visible).
+>
+> **Mỗi lần chạy, tool xoá kết quả cũ rồi ghi đè kết quả mới**: bấm "Chạy tất cả" sẽ xoá sạch cột `trạng thái` của cả 22 dòng rồi ghi lại; bấm "Chạy test case" thì xoá và ghi đè đúng dòng đang chọn.
+
 ### Định dạng `input`
 
 ```json
@@ -109,6 +113,7 @@ Sheet `TestCases` (dòng 1 là tiêu đề):
 
 ## Lưu ý
 
-- **Đóng file Excel trước khi bấm chạy** nếu không muốn bị Excel khoá file (tool sẽ báo vàng nếu không ghi được trạng thái).
+- **Có thể để file Excel mở để xem trạng thái cập nhật trực tiếp.** Khi file đang bị Excel khoá ghi, tool tự ghi thẳng vào workbook đang mở qua Excel COM (`GetActiveObject("Excel.Application")`) rồi lưu lại. Nếu không điều khiển được Excel (hoặc file bị chương trình khác khoá), tool ghi cảnh báo vàng trong nhật ký — khi đó hãy đóng file rồi chạy lại.
 - Cửa sổ tool nên **maximize** để xem web app rõ nhất.
-- Nếu mở app demo bằng tay trước đó ở cổng 5000 thì không ảnh hưởng — tool dùng cổng riêng 5056.
+- Nếu mở app demo bằng tay trước đó ở cổng 5000 thì không ảnh hưởng — tool tự chọn cổng trống trong dải 5056–5067.
+- Khi đóng tool, app nội bộ và thư mục database tạm được dọn sạch (kể cả tiến trình con của Python).

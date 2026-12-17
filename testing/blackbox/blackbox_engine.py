@@ -9,6 +9,9 @@ Tách khỏi giao diện để dễ kiểm thử và dễ đọc:
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import tempfile
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -203,11 +206,123 @@ def evaluate(expect: dict, page: dict) -> tuple[bool, str]:
 # ----------------------------------------------------------------------
 
 
+_PS_UPDATE = r"""
+param([string]$Path, [string]$Sheet, [int]$Row, [int]$Col, [string]$Status)
+$ErrorActionPreference = 'Stop'
+try {
+  $xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+} catch { exit 11 }
+$wb = $null
+foreach ($w in $xl.Workbooks) { if ($w.FullName -eq $Path) { $wb = $w; break } }
+if ($null -eq $wb) { exit 12 }
+$ws = $wb.Worksheets.Item($Sheet)
+$cell = $ws.Cells.Item($Row, $Col)
+$cell.Value2 = $Status
+if ($Status -eq 'PASS') {
+  $cell.Interior.Color = 0xCEEFC6
+  $cell.Font.Color = 0x006100
+} else {
+  $cell.Interior.Color = 0xCEC7FF
+  $cell.Font.Color = 0x06009C
+}
+$cell.Font.Bold = $true
+$wb.Save()
+exit 0
+"""
+
+_PS_CLEAR = r"""
+param([string]$Path, [string]$Sheet, [int]$Col, [string]$Rows)
+$ErrorActionPreference = 'Stop'
+try {
+  $xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+} catch { exit 11 }
+$wb = $null
+foreach ($w in $xl.Workbooks) { if ($w.FullName -eq $Path) { $wb = $w; break } }
+if ($null -eq $wb) { exit 12 }
+$ws = $wb.Worksheets.Item($Sheet)
+foreach ($r in $Rows.Split(',')) {
+  $cell = $ws.Cells.Item([int]$r, $Col)
+  $cell.ClearContents() | Out-Null
+  $cell.Interior.ColorIndex = -4142
+  $cell.Font.Bold = $false
+}
+$wb.Save()
+exit 0
+"""
+
+
+def _run_powershell(script: str, args: list[str], timeout: int = 25) -> bool:
+    """Chạy một đoạn PowerShell tạm (dùng để ghi vào workbook Excel đang mở)."""
+    if os.name != "nt":
+        return False
+    script_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".ps1", delete=False, encoding="ascii"
+        ) as handle:
+            handle.write(script)
+            script_path = handle.name
+        for shell in ("powershell", "pwsh"):
+            try:
+                result = subprocess.run(
+                    [shell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+                     "-File", script_path, *args],
+                    capture_output=True, text=True, timeout=timeout,
+                )
+                return result.returncode == 0
+            except FileNotFoundError:
+                continue
+            except subprocess.TimeoutExpired:
+                return False
+        return False
+    except Exception:  # noqa: BLE001
+        return False
+    finally:
+        if script_path:
+            try:
+                os.remove(script_path)
+            except OSError:
+                pass
+
+
+def clear_statuses(
+    excel_path: str | Path, sheet_name: str, rows: list[int], col: int
+) -> None:
+    """Xoá kết quả cũ ở cột trạng thái (gọi trước mỗi lần chạy lại).
+
+    Nếu file đang mở trong Excel (bị khoá ghi), thử ghi thẳng vào workbook
+    đang mở thông qua Excel COM rồi lưu lại.
+    """
+    path = Path(excel_path).resolve()
+    wb = load_workbook(path)
+    ws = wb[sheet_name] if sheet_name in wb.sheetnames else wb[wb.sheetnames[0]]
+    for row in rows:
+        cell = ws.cell(row=row, column=col)
+        cell.value = None
+        cell.fill = PatternFill(fill_type=None)
+        cell.font = Font(bold=False)
+    try:
+        wb.save(path)
+    except PermissionError:
+        ok = _run_powershell(
+            _PS_CLEAR,
+            ["-Path", str(path), "-Sheet", sheet_name, "-Col", str(col),
+             "-Rows", ",".join(str(r) for r in rows)],
+        )
+        if not ok:
+            raise
+
+
 def update_status(
     excel_path: str | Path, sheet_name: str, row: int, col: int, status: str
 ) -> None:
-    """Ghi PASS/FAIL vào ô trạng thái rồi lưu lại file Excel."""
-    wb = load_workbook(excel_path)
+    """Ghi đè PASS/FAIL vào ô trạng thái rồi lưu lại file Excel.
+
+    Nếu file đang mở trong Excel (bị khoá ghi), thử ghi thẳng vào workbook
+    đang mở thông qua Excel COM rồi lưu lại.
+    """
+    path = Path(excel_path).resolve()
+    wb = load_workbook(path)
     ws = wb[sheet_name] if sheet_name in wb.sheetnames else wb[wb.sheetnames[0]]
     cell = ws.cell(row=row, column=col, value=status)
     if status == "PASS":
@@ -216,4 +331,13 @@ def update_status(
     else:
         cell.fill = RED_FILL
         cell.font = Font(bold=True, color="9C0006")
-    wb.save(excel_path)
+    try:
+        wb.save(path)
+    except PermissionError:
+        ok = _run_powershell(
+            _PS_UPDATE,
+            ["-Path", str(path), "-Sheet", sheet_name,
+             "-Row", str(row), "-Col", str(col), "-Status", status],
+        )
+        if not ok:
+            raise
