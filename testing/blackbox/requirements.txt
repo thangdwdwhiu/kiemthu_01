@@ -1,0 +1,3 @@
+# Thu vien rieng cho tool kiem thu hop den (khong can cho app Flask)
+PySide6==6.12.1
+openpyxl==3.1.5

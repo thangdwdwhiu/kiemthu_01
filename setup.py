@@ -94,6 +94,13 @@ def main() -> int:
         fail("Cai requirements.txt that bai. Kiem tra ket noi mang.")
     print("  Da cai Flask + openpyxl")
 
+    blackbox_requirements = TESTING / "blackbox" / "requirements.txt"
+    if blackbox_requirements.exists():
+        if run([VENV_PY, "-m", "pip", "install", "-r",
+                str(blackbox_requirements), "--quiet"]) != 0:
+            fail("Cai thu vien cho tool kiem thu hop den that bai.")
+        print("  Da cai PySide6 cho tool kiem thu hop den (black-box)")
+
     # ------------------------------------------------------------------
     step("2/4. Nap 66 test case vao store cua CPH")
     if run([VENV_PY, str(TESTING / "make_cph_problem.py")]) != 0:
@@ -120,6 +127,7 @@ def main() -> int:
     print("\nXONG. Moi thu da san sang.\n")
     print("  Chay app:   " + ("cineexcel-movie-app\\run.bat" if IS_WINDOWS else "./cineexcel-movie-app/run.sh"))
     print("  Tool demo:  " + ("testing\\run_demo.bat" if IS_WINDOWS else "python testing/test_case_demo.py"))
+    print("  Black-box:  " + ("testing\\blackbox\\run_blackbox.bat" if IS_WINDOWS else "python testing/blackbox/blackbox_tool.py"))
     print("  CPH:        mo testing/whitebox_lab.py roi bam Run All")
     print("              neu panel hien 'TC 1' rong: Reload Window, hoac bam nut Import")
     print("              (icon cloud) trong panel CPH va chon testing/cph_testcases.json")

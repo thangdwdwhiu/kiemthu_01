@@ -1,6 +1,6 @@
 # KIEM THU PHAN MEM — CineExcel
 
-Bài tập môn Kiểm thử phần mềm: web app xem phim (Flask + Excel) và phần kiểm thử hộp trắng trên chính app đó.
+Bài tập môn Kiểm thử phần mềm: web app xem phim (Flask + Excel), kiểm thử hộp trắng và kiểm thử hộp đen trên chính app đó.
 
 ## Cài trên máy mới
 
@@ -25,7 +25,8 @@ Nếu muốn dùng wrapper theo shell:
 Sau đó:
 
 - **Chạy app:** `cineexcel-movie-app\run.bat` (Windows) hoặc `./cineexcel-movie-app/run.sh` (macOS/Linux) → mở http://127.0.0.1:5000
-- **Tool demo:** `testing\run_demo.bat`
+- **Tool demo (hộp trắng):** `testing\run_demo.bat`
+- **Tool hộp đen (black-box):** `testing\blackbox\run_blackbox.bat`
 - **CPH:** mở `testing\whitebox_lab.py` → bấm **Run All** → panel hiện 66 test
 
 > Nếu panel CPH hiện "TC 1" rỗng thay vì 66 test: `Ctrl+Shift+P` → **Developer: Reload Window**.
@@ -36,8 +37,9 @@ Sau đó:
 ```
 cineexcel-movie-app/     # Source app, tải từ Muse
 testing/                 # Test case (Excel) + tool demo Tkinter + CPH lab
+testing/blackbox/        # Kiểm thử hộp đen: Excel test case + tool trình duyệt nhúng Qt
 docs/                    # Brief gửi Muse, prompt, tài liệu
-setup.ps1                # Cài đặt một lần trên máy mới
+setup.py                 # Cài đặt một lần trên máy mới (mọi shell)
 ```
 
 ## Tool demo kiểm thử
@@ -50,6 +52,17 @@ Tool tự khởi động app ở cổng 5055 với bản sao database tạm, nê
 - Engine dòng lệnh: `python testing/test_case_runner.py --all`
 - CPH (test mức hàm, không cần server): `testing/whitebox_lab.py` + `testing/cph_testcases.json`
 - Chi tiết: `testing/README.md`
+
+## Kiểm thử hộp đen (black-box)
+
+Nháy đúp `testing\blackbox\run_blackbox.bat`.
+
+Tool nhúng Chromium (Qt WebEngine) vào cửa sổ của mình để hiển thị web app; đọc file `testing/blackbox/test-cases-blackbox.xlsx` rồi **tự gõ dữ liệu, chọn option, bấm nút trên giao diện** (người dùng nhìn thấy từng thao tác), so khớp với cột `output` và ghi `PASS`/`FAIL` vào cột `trạng thái`.
+
+- File Excel: cột `Mã | Module | Mô tả | input | output | trạng thái`; `input`/`output` là JSON mô tả thao tác và điều kiện mong đợi; `trạng thái` ban đầu để trống.
+- 22 test case: Đăng ký (6), Đăng nhập (5), Quên mật khẩu (4), Tìm kiếm phim (4), Đổi mật khẩu (3).
+- Mỗi test case chạy trên bản sao database tạm (cổng 5056), được đặt lại trước mỗi case — không làm bẩn `data/database.xlsx`.
+- Chi tiết định dạng JSON và cách thêm case: `testing/blackbox/README.md`
 
 ## Chạy app
 

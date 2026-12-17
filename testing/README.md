@@ -22,6 +22,18 @@ Tool sẽ tự khởi động app ở `http://127.0.0.1:5055` với **bản sao 
 | `build_test_cases.py` | Sinh lại file Excel từ code (khi cần sửa hàng loạt) |
 | `run_demo.bat` | Mở tool demo |
 
+### Kiểm thử hộp đen — thư mục `blackbox/`
+
+| File | Vai trò |
+|---|---|
+| `blackbox/test-cases-blackbox.xlsx` | 22 test case giao diện: cột `input` (JSON thao tác), `output` (JSON mong đợi), `trạng thái` |
+| `blackbox/blackbox_tool.py` | Tool Qt nhúng Chromium: tự gõ/bấm trên web app, chấm PASS/FAIL, ghi vào Excel |
+| `blackbox/blackbox_engine.py` | Đọc Excel + chấm điều kiện mong đợi + ghi trạng thái |
+| `blackbox/build_blackbox_cases.py` | Sinh lại file Excel hộp đen |
+| `blackbox/run_blackbox.bat` | Mở tool hộp đen (tự chạy app ở cổng 5056 với DB tạm) |
+
+Chi tiết định dạng JSON, cách thêm case và danh sách 22 test: xem `blackbox/README.md`.
+
 ## Dùng với extension CPH (VS Code)
 
 Đây là cách kiểm thử **mức đơn vị**: không cần chạy app, không cần Excel, chỉ hàm và test case.
